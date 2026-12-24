@@ -9,6 +9,8 @@
   <meta name="theme-color" content="#0D0F12" />
   <title>Big Boy Customs — Enterprise ERP &amp; Power BI Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -630,8 +632,63 @@
         return seedDefaultState();
       })();
 
+      var BBC_FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyAwBH_0JrLTuOE7fVQ1i3kuN8lubafMjo4',
+        authDomain: 'big-boy-customs-erp.firebaseapp.com',
+        projectId: 'big-boy-customs-erp',
+        storageBucket: 'big-boy-customs-erp.firebasestorage.app',
+        messagingSenderId: '550037107304',
+        appId: '1:550037107304:web:71b14900c7130f7d1681dd',
+        measurementId: 'G-T3DG8SCWM3'
+      };
+      var firestoreDb = null;
+      var _isRemoteApplying = false;
+      try {
+        if (window.firebase && !firebase.apps.length) {
+          firebase.initializeApp(BBC_FIREBASE_CONFIG);
+          firestoreDb = firebase.firestore();
+        }
+      } catch (e) {}
+
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (firestoreDb && !_isRemoteApplying) {
+          try {
+            firestoreDb.collection('bbc_erp').doc('prod_state').set({
+              payload: JSON.stringify(state),
+              updatedAt: Date.now()
+            }).catch(function () {});
+          } catch (e) {}
+        }
+      }
+
+      if (firestoreDb) {
+        try {
+          firestoreDb.collection('bbc_erp').doc('prod_state').onSnapshot(function (doc) {
+            if (!doc || !doc.exists) return;
+            var d = doc.data();
+            if (!d || !d.payload) return;
+            var remote = JSON.parse(d.payload);
+            if (!remote || typeof remote !== 'object') return;
+            _isRemoteApplying = true;
+            state = remote;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            _isRemoteApplying = false;
+            if (activeUserId) {
+              updateNavBadges();
+              var activeTabBtn = document.querySelector('.nav-tab.is-active');
+              if (activeTabBtn) {
+                var t = activeTabBtn.getAttribute('data-tab');
+                if (t === 'dashboard') renderDashboard();
+                if (t === 'funnel') renderFunnel();
+                if (t === 'inventory') renderInventory();
+                if (t === 'jobcards') renderJobCards();
+                if (t === 'billing') renderBilling();
+                if (t === 'attendance') renderAttendance();
+              }
+            }
+          }, function () {});
+        } catch (e) {}
       }
 
       function logAudit(category, refId, summary, action, actorName, details) {
