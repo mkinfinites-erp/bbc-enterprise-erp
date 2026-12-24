@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0D0F12" />
+  <title>Big Boy Customs — Enterprise ERP &amp; Power BI Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0D0F12;
+      --bg-graphite: #161920;
+      --bg-charcoal: #1F242E;
+      --accent-crimson: #E11D48;
+      --accent-emerald: #10B981;
+      --accent-cyan: #06B6D4;
+      --accent-amber: #F59E0B;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(225, 29, 72, 0.10), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.08), transparent 36%);
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .garage-card {
+      background: linear-gradient(165deg, #161920 0%, #12151B 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    }
+    .nav-tab {
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-tab.is-active {
+      background: linear-gradient(135deg, #E11D48, #BE123C);
+      color: #FFFFFF;
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 4px 16px -4px rgba(225, 29, 72, 0.55);
+    }
+    .modal-backdrop {
+      background: rgba(5, 7, 10, 0.82);
+      backdrop-filter: blur(8px);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0D0F12; }
+    ::-webkit-scrollbar-thumb { background: #262C38; border-radius: 999px; }
+
+    /* Minimal Login Logo Animations */
+    @keyframes bbcLogoEnter {
+      0% { opacity: 0; transform: translateY(12px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bbcLogoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes bbcGlowPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+    @keyframes bbcSheen {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(220%) skewX(-22deg); }
+    }
+    .bbc-login-logo-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.9rem;
+      animation: bbcLogoEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, bbcLogoFloat 4.2s ease-in-out infinite 0.9s;
+    }
+    .bbc-login-logo-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      animation: bbcSheen 4.8s ease-in-out infinite 0.9s;
+      pointer-events: none;
+    }
+    .bbc-login-glow {
+      position: absolute;
+      inset: -10px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.28) 0%, rgba(6, 182, 212, 0.14) 50%, transparent 72%);
+      filter: blur(18px);
+      animation: bbcGlowPulse 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Smooth Minimal Page & Tab Transitions */
+    @keyframes bbcPageEnter {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .tab-view:not(.hidden),
+    #appShell:not(.hidden),
+    #loginScreen:not(.hidden) {
+      animation: bbcPageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/30 selection:text-rose-200">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[120] hidden max-w-sm px-4 py-3 rounded-xl bg-[#1F242E] border border-cyan-500/40 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modalBackdrop" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modalContent" class="garage-card w-full max-w-2xl p-6 max-h-[92vh] overflow-y-auto border border-white/15"></div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="garage-card w-full max-w-md p-6 sm:p-8 space-y-6 border border-white/10">
+      <div class="flex flex-col items-center text-center gap-3">
+        <div class="relative w-full max-w-[340px] mx-auto">
+          <div class="bbc-login-glow"></div>
+          <div class="bbc-login-logo-wrap relative z-10 bg-black/90 border border-white/10 p-3 shadow-2xl">
+            <img
+              src="file_00000000d3948211849efc097e3bccaa.png"
+              alt="Big Boy Customs Logo"
+              class="w-full h-auto block rounded-lg object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div style="display:none;" class="w-full py-6 rounded-lg bg-gradient-to-br from-[#E11D48] to-[#9F1239] flex-col items-center justify-center text-white">
+              <span class="text-3xl font-black tracking-tight">BBC</span>
+              <span class="text-[11px] font-bold tracking-[0.2em] opacity-90 mt-1">BIG BOY CUSTOMS</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">Rasi Nagar, Reddypatty, Salem - 636302 &bull; MD: Swathi Krishnan V</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-mono-code uppercase text-slate-400 mb-1.5">Username</label>
+          <input id="loginUsernameInput" type="text" required autocomplete="username" placeholder="Enter your username" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0F12] border border-white/15 text-sm text-white focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono-code uppercase text-slate-400 mb-1.5">Password or 4-Digit PIN</label>
+          <input id="loginSecretInput" type="password" required autocomplete="current-password" placeholder="Enter your password or PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0F12] border border-white/15 text-sm text-white focus:outline-none focus:border-rose-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white hover:brightness-110 transition shadow-lg shadow-rose-600/25">
+          Sign In
+        </button>
+        <button type="button" id="btnBiometricLogin" class="hidden w-full py-2.5 rounded-xl text-xs font-extrabold bg-[#1F242E] hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-2">
+          <span>&#128272;</span> Sign In with Fingerprint / Face ID
+        </button>
+      </form>
+
+      <div class="text-center text-[10px] font-mono-code text-slate-500 pt-1">
+        Engineered by <span class="text-slate-300 font-semibold">MK Technologies</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 bg-[#0D0F12]/95 backdrop-blur-xl border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-9 rounded-xl bg-black border border-white/15 flex items-center justify-center overflow-hidden p-0.5 shadow-lg shrink-0">
+            <img
+              src="file_00000000d3948211849efc097e3bccaa_2.png"
+              alt="Big Boy Customs Logo"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div style="display:none;" class="w-full h-full rounded-lg bg-gradient-to-br from-[#E11D48] to-[#9F1239] items-center justify-center font-black text-white text-xs">
+              BBC
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black tracking-tight text-white">BIG BOY CUSTOMS</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono-code font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE ERP</span>
+            </div>
+            <div class="text-[10px] text-slate-400 hidden sm:block">Rasi Nagar, Reddypatty, Salem - 636302 &bull; MD: Swathi Krishnan V</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="px-3 py-1.5 rounded-xl bg-[#161920] border border-white/10 text-[11px] flex items-center gap-2">
+            <span class="text-slate-400 font-mono-code text-[10px]">ACTIVE USER:</span>
+            <strong id="activeUserLabel" class="text-amber-300"></strong>
+          </div>
+          <button type="button" id="btnOpenResetPassword" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#1F242E] hover:bg-slate-700 text-cyan-300 border border-cyan-500/30">
+            &#128273; Reset Password
+          </button>
+          <button type="button" id="btnLockApp" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#1F242E] hover:bg-slate-700 text-slate-200 border border-white/10">
+            &#128274; Lock
+          </button>
+        </div>
+      </div>
+
+      <!-- Role-Scoped Pill Navigation Bar -->
+      <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-1.5 overflow-x-auto" id="navTabsBar">
+        <button type="button" data-tab="dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#9889; Command Center</button>
+        <button type="button" data-tab="funnel" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#128222; Enquiries &amp; 5-Step Funnel <span id="badgeFunnel" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-[#0D0F12] text-[10px] font-black">0</span></button>
+        <button type="button" data-tab="inventory" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#128230; 3-Bucket Stock &amp; Barcode <span id="badgeStock" class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">492</span></button>
+        <button type="button" data-tab="jobcards" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#128295; Job Cards &amp; Vehicle Check-In <span id="badgeJobs" class="ml-1 px-1.5 py-0.5 rounded-full bg-cyan-500 text-[#0D0F12] text-[10px] font-black">0</span></button>
+        <button type="button" data-tab="billing" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#128179; Dual Billing &amp; Gate-Pass <span id="badgeBilling" class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">0</span></button>
+        <button type="button" data-tab="attendance" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-[#161920] text-slate-300 border border-white/10">&#128101; Roster, Attendance &amp; Salary</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+      <section id="view-dashboard" class="tab-view hidden space-y-5"></section>
+
+      <section id="view-funnel" class="tab-view hidden space-y-5">
+        <div class="garage-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-white">Enquiries &amp; 5-Step Sales Follow-Up Pipeline</h2>
+            <p class="text-xs text-slate-400">Steps 1–3 by Sales Exec; Stage 4 (Hold / Concern) by MD/Manager; Discount must be approved before Step 5 Check-In.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="funnelSearchInput" type="text" placeholder="Search customer, TN plate, car..." class="px-3.5 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button type="button" id="btnOpenExistingEnquiry" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40">+ Existing Customer Enquiry</button>
+            <button type="button" id="btnOpenNewEnquiry" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">+ New Customer Enquiry</button>
+          </div>
+        </div>
+
+        <div class="garage-card p-5 space-y-3 border border-amber-500/25">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">SHARED PICKUP QUEUE</span>
+              <h3 class="text-sm font-black text-white">Unassigned Call, Website &amp; MD/Manager Enquiries</h3>
+            </div>
+            <span id="unassignedQueueCount" class="text-xs font-mono-code text-amber-300 font-bold">0 Waiting</span>
+          </div>
+          <div id="unassignedQueueList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-white">Active 5-Step Sales Pipeline</h3>
+            <span id="activeFunnelCount" class="text-xs font-mono-code text-slate-400">0 Active Leads</span>
+          </div>
+          <div id="activeFunnelList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <section id="view-inventory" class="tab-view hidden space-y-5">
+        <div class="garage-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-white">492-SKU 3-Bucket Stock Master &amp; Yard Audit</h2>
+            <p class="text-xs text-slate-400">All 492 SKUs displayed cleanly across PHYSICAL_TRACKED, CONSUMABLE_BULK, and SERVICE buckets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="stockBucketFilter" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white">
+              <option value="ALL">All Buckets (492)</option>
+              <option value="PHYSICAL_TRACKED">Physical Tracked</option>
+              <option value="CONSUMABLE_BULK">Consumable Bulk</option>
+              <option value="SERVICE">Service (Non-Stock)</option>
+            </select>
+            <input id="stockSearchInput" type="text" placeholder="Search SKU, name, brand..." class="px-3.5 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+        <div class="garage-card overflow-hidden">
+          <div class="overflow-x-auto max-h-[65vh]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">SKU</th>
+                  <th class="p-3">Item &amp; Brand</th>
+                  <th class="p-3">Bucket</th>
+                  <th class="p-3 text-right">On Hand</th>
+                  <th class="p-3 text-right">Reserved</th>
+                  <th class="p-3 text-right">Sell Price</th>
+                  <th class="p-3 text-center">Yard Audit</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-jobcards" class="tab-view hidden space-y-5">
+        <div class="garage-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-white">Active Job Cards &amp; Past Vehicle History</h2>
+            <p class="text-xs text-slate-400">Mohan marks item completion &amp; sends to Sasi; Sasi (QC Head) exclusively verifies QC &amp; KMs Out to route bills to Gomathi.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="jobHistorySearchInput" type="text" placeholder="Search Job ID, plate, customer..." class="px-3.5 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white" />
+            <button type="button" id="btnDirectVehicleCheckIn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">+ Direct Vehicle Check-In &amp; Job Card</button>
+          </div>
+        </div>
+        <div id="jobCardsList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="view-billing" class="tab-view hidden space-y-5">
+        <div class="garage-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black text-white">Dual-Category Billing (Non-GST / GST), Gate-Pass Lock &amp; Cash Audit</h2>
+            <p class="text-xs text-slate-400">Swathi (MD) exclusively approves credit/part-payment Gate-Pass releases. Cleared bills archive into the Permanent Cash Audit Ledger below.</p>
+          </div>
+        </div>
+
+        <div id="billingCardsList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <div class="garage-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-black text-white">Permanent Cash &amp; Payment Handling Audit Ledger</h3>
+              <p class="text-[11px] text-slate-400">Click any Invoice ID to inspect full customer contact, car details, work done &amp; payment history.</p>
+            </div>
+            <select id="cashAuditPeriodFilter" class="px-3 py-1.5 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white">
+              <option value="ALL">All Time</option>
+              <option value="EOD">Today (EOD Audit)</option>
+              <option value="MONTH">This Month-End</option>
+            </select>
+          </div>
+          <div id="cashAuditSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Receipt / Time</th>
+                  <th class="p-3">Invoice ID</th>
+                  <th class="p-3">Customer</th>
+                  <th class="p-3">Mode &amp; Ref</th>
+                  <th class="p-3 text-right">Amount</th>
+                  <th class="p-3">Verified By</th>
+                </tr>
+              </thead>
+              <tbody id="cashLedgerBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-attendance" class="tab-view hidden space-y-5">
+        <div class="garage-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black text-white">Workforce Roster, Daily Attendance &amp; Salary Ledger</h2>
+              <p class="text-xs text-slate-400">Only <strong class="text-rose-400">Swathi Krishnan V (MD)</strong> manages logins, base salaries &amp; payouts. Attendance defaults to <strong>Not Marked</strong>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="attMarkDate" type="date" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white font-mono-code" />
+              <button type="button" id="btnExportAttExcel" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Export Attendance &amp; Salary Excel</button>
+              <button type="button" id="btnOpenCreateUser" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">+ Create New User (MD Only)</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#0D0F12] border border-white/10 text-xs">
+            <span class="font-mono-code text-slate-400 uppercase text-[10px]">Audit &amp; Payroll Period:</span>
+            <input id="salStartDate" type="date" class="px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-white font-mono-code" />
+            <span class="text-slate-500">to</span>
+            <input id="salEndDate" type="date" class="px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-white font-mono-code" />
+            <span class="ml-auto font-mono-code text-emerald-400 font-bold" id="payrollPeriodTotal">Period Earned Payroll: ₹0</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Employee &amp; Login ID</th>
+                  <th class="p-3">Role Tier &amp; Discount Cap</th>
+                  <th class="p-3 text-center">Account Status</th>
+                  <th class="p-3">Daily Attendance</th>
+                  <th class="p-3">Marked By</th>
+                  <th class="p-3 text-right">Base &amp; Earned Salary</th>
+                  <th class="p-3 text-center">MD Roster Control</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'BBC_ERP_PROD_V2';
+
+      var INDIAN_VEHICLES = {
+        'Mahindra': ['Thar ROXX', 'Thar 3-Door', 'XUV700', 'XUV500', 'XUV300', 'XUV 3XO', 'Scorpio-N', 'Scorpio Classic', 'Scorpio (2010-2021)', 'Bolero', 'Bolero Neo', 'Bolero Power+', 'TUV300', 'Marazzo', 'KUV100', 'Quanto', 'NuvoSport', 'Verito', 'Xylo', 'BE 6', 'XEV 9e', 'Alturas G4'],
+        'Maruti Suzuki': ['Swift', 'Dzire', 'Swift Dzire (2010-2017)', 'Baleno', 'Fronx', 'Brezza', 'Vitara Brezza', 'Grand Vitara', 'Ertiga', 'XL6', 'WagonR', 'Alto K10', 'Alto 800', 'Celerio', 'Ignis', 'S-Presso', 'Ciaz', 'SX4', 'Ritz', 'A-Star', 'Zen Estilo', 'S-Cross', 'Jimny', 'Invicto', 'Eeco', 'Omni'],
+        'Hyundai': ['Creta', 'Creta N-Line', 'Venue', 'Venue N-Line', 'i20', 'Elite i20', 'Active i20', 'i20 N-Line', 'Grand i10 NIOS', 'Grand i10', 'i10', 'Exter', 'Verna', 'Fluidic Verna', 'Alcazar', 'Tucson', 'Santa Fe', 'Elantra', 'Xcent', 'Aura', 'Santro', 'Eon', 'Ioniq 5'],
+        'Tata Motors': ['Nexon', 'Nexon.ev', 'Punch', 'Punch.ev', 'Harrier', 'Safari', 'Safari Storme', 'Safari Dicor', 'Curvv', 'Curvv.ev', 'Altroz', 'Tiago', 'Tigor', 'Zest', 'Bolt', 'Hexa', 'Aria', 'Indica Vista', 'Indica eV2', 'Indigo eCS', 'Manza', 'Sumo Gold', 'Nano'],
+        'Toyota': ['Fortuner', 'Fortuner Legender', 'Innova Crysta', 'Innova Hycross', 'Innova (2010-2016)', 'Urban Cruiser Hyryder', 'Urban Cruiser', 'Etios', 'Etios Liva', 'Etios Cross', 'Corolla Altis', 'Yaris', 'Hilux', 'Glanza', 'Taisor', 'Camry', 'Vellfire', 'Land Cruiser 300', 'Prado'],
+        'Kia': ['Seltos', 'Sonet', 'Carens', 'Syros', 'Carnival', 'EV6', 'EV9'],
+        'Honda': ['City', 'City e:HEV', 'City (2010-2019)', 'Civic', 'Accord', 'CR-V', 'Jazz', 'Amaze', 'Brio', 'Mobilio', 'WR-V', 'BR-V', 'Elevate'],
+        'MG Motor': ['Hector', 'Hector Plus', 'Astor', 'Windsor EV', 'ZS EV', 'Comet EV', 'Gloster'],
+        'Skoda': ['Kushaq', 'Slavia', 'Kylaq', 'Kodiaq', 'Superb', 'Octavia', 'Laura', 'Rapid', 'Fabia', 'Yeti'],
+        'Volkswagen': ['Taigun', 'Virtus', 'Tiguan', 'Polo', 'Vento', 'Ameo', 'Jetta', 'Passat', 'T-Roc'],
+        'Ford': ['Endeavour', 'EcoSport', 'Figo', 'Figo Aspire', 'Freestyle', 'Fiesta', 'Ikon', 'Mustang'],
+        'Renault': ['Kiger', 'Triber', 'Kwid', 'Duster', 'Captur', 'Lodgy', 'Pulse', 'Scala', 'Fluence'],
+        'Nissan': ['Magnite', 'X-Trail', 'Kicks', 'Terrano', 'Sunny', 'Micra', 'Evalia'],
+        'Chevrolet': ['Cruze', 'Beat', 'Spark', 'Aveo', 'Optra', 'Sail', 'Tavera', 'Enjoy', 'Trailblazer', 'Captiva'],
+        'Fiat': ['Punto', 'Punto Evo', 'Linea', 'Avventura', 'Urban Cross', 'Abarth Punto'],
+        'Jeep': ['Compass', 'Meridian', 'Wrangler', 'Grand Cherokee'],
+        'Force Motors': ['Gurkha 3-Door', 'Gurkha 5-Door', 'Trax Cruiser', 'Urbania', 'Force One'],
+        'Isuzu': ['D-Max V-Cross', 'MU-X', 'MU-7'],
+        'BYD': ['Atto 3', 'Seal', 'eMAX 7'],
+        'BMW': ['3 Series', '5 Series', '7 Series', 'X1', 'X3', 'X5', 'X7', 'M340i', 'Z4'],
+        'Mercedes-Benz': ['A-Class', 'C-Class', 'E-Class', 'S-Class', 'GLA', 'GLC', 'GLE', 'GLS', 'G-Wagon', 'CLA'],
+        'Audi': ['A3', 'A4', 'A6', 'A8', 'Q2', 'Q3', 'Q5', 'Q7', 'Q8'],
+        'Volvo': ['XC40', 'XC60', 'XC90', 'S60', 'S90'],
+        'Land Rover': ['Defender', 'Discovery Sport', 'Range Rover Evoque', 'Range Rover Velar', 'Range Rover Sport'],
+        'Other / Custom': ['Custom / Vintage / Imported']
+      };
+
+      var CAR_VARIANTS = {
+        'Mahindra': ['Base / MX', 'MX1', 'MX2', 'MX2 Pro', 'MX3', 'MX3 Pro', 'MX5', 'AX', 'AX3', 'AX5', 'AX5 Select', 'AX7', 'AX7 L', 'Z2', 'Z4', 'Z6', 'Z8', 'Z8 Select', 'Z8 L', 'S3', 'S5', 'S7', 'S9', 'S11', 'N4', 'N8', 'N10', 'N10 (O)', 'LX', 'GLX', 'B2', 'B4', 'B6', 'B6 (O)', 'Pack One', 'Pack Two', 'Pack Three'],
+        'Maruti Suzuki': ['Std', 'LXi', 'LDi', 'VXi', 'VDi', 'ZXi', 'ZDi', 'ZXi+', 'ZDi+', 'Sigma', 'Delta', 'Zeta', 'Alpha', 'Alpha+', 'Tour', 'Smart Hybrid', 'CNG', 'AMT', 'AT'],
+        'Hyundai': ['E', 'EX', 'S', 'S (O)', 'S+', 'SX', 'SX Tech', 'SX (O)', 'Era', 'Magna', 'Sportz', 'Sportz (O)', 'Asta', 'Asta (O)', 'N6', 'N8', 'N10', 'Corporate', 'Knight Edition', 'Turbo DCT', 'IVT', 'AT'],
+        'Tata Motors': ['Smart', 'Smart+', 'Smart (O)', 'Pure', 'Pure+', 'Pure (O)', 'Adventure', 'Adventure+', 'Creative', 'Creative+', 'Fearless', 'Fearless+', 'Accomplished', 'Accomplished+', 'XE', 'XM', 'XMA', 'XT', 'XTA', 'XZ', 'XZ+', 'XZA+', 'Empowered', 'Empowered+', 'Dark Edition', 'Kaziranga', 'Red Dark', 'iCNG', 'EV'],
+        'Toyota': ['E', 'G', 'GX', 'GX (O)', 'V', 'VX', 'VX (O)', 'ZX', 'ZX (O)', 'S', 'G-X', 'Base', '4x2 MT', '4x2 AT', '4x4 MT', '4x4 AT', 'Legender 4x2', 'Legender 4x4', 'GR-S', 'Neo Drive', 'Hybrid', 'Standard', 'High'],
+        'Kia': ['HTE', 'HTK', 'HTK+', 'HTK+ (O)', 'HTX', 'HTX+', 'GTX', 'GTX+', 'X-Line', 'Prestige', 'Prestige+', 'Luxury', 'Luxury+', 'Limousine', 'Limousine+', 'GT Line', 'Tech Line'],
+        'Honda': ['E', 'S', 'SV', 'V', 'VX', 'ZX', 'VX CVT', 'ZX CVT', 'Elegance', 'Exclusive', 'Edge', 'R', 'RS', 'Hybrid e:HEV'],
+        'MG Motor': ['Style', 'Super', 'Smart', 'Smart Pro', 'Sharp', 'Sharp Pro', 'Savvy', 'Savvy Pro', 'Excite', 'Exclusive', 'Essence', 'Blackstorm', '100-Year Edition', 'FC', 'EV'],
+        'Skoda': ['Classic', 'Active', 'Ambition', 'Style', 'Monte Carlo', 'Prestige', 'Signature', 'Sportline', 'L&K (Laurin & Klement)', 'Elegance', 'Onyx', 'Rider'],
+        'Volkswagen': ['Trendline', 'Comfortline', 'Highline', 'Highline Plus', 'GT', 'GT Plus', 'GT Line', 'Topline', 'GT Edge', 'Elegance', 'Chrome'],
+        'Ford': ['Ambiente', 'Trend', 'Titanium', 'Titanium+', 'Titanium (O)', 'Sports', 'Thunder', 'S', 'SE', '1.5 TDCi', '2.0 AT', '3.2 4x4'],
+        'Renault': ['RXE', 'RXL', 'RXT', 'RXT (O)', 'RXZ', 'RXZ Turbo', 'Climber', 'Adventure', '85PS', '110PS', 'AWD'],
+        'Nissan': ['XE', 'XL', 'XV', 'XV Premium', 'Visia', 'Acenta', 'Tekna', 'Kuro', 'N-Connecta', 'Turbo CVT'],
+        'Chevrolet': ['PS', 'LS', 'LT', 'LTZ', 'LTZ (O)', 'Base', 'Mid', 'Top'],
+        'Fiat': ['Active', 'Dynamic', 'Emotion', 'Sport', 'Urban', 'Abarth'],
+        'Jeep': ['Sport', 'Longitude', 'Longitude (O)', 'Limited', 'Limited (O)', 'Model S', 'Overland', 'Trailhawk', 'Night Eagle', 'Black Shark', 'Rubicon', 'Unlimited'],
+        'Force Motors': ['4x4', '4x4 5-Door', 'Explorer', 'Cruiser', 'Deluxe', '10-Seater', '13-Seater', '17-Seater'],
+        'Isuzu': ['Z', 'Z-Prestige', 'Hi-Lander', '4x2 AT', '4x4 MT', '4x4 AT'],
+        'BYD': ['Dynamic', 'Premium', 'Extended', 'Performance', 'Superior'],
+        'BMW': ['Sport', 'Luxury Line', 'M Sport', 'xDrive', 'sDrive', '330Li', '320Ld', '530Li', 'M340i', 'xDrive40i'],
+        'Mercedes-Benz': ['Progressive', 'Avantgarde', 'AMG Line', '4MATIC', '200', '220d', '300', '300d', '450', 'Maybach'],
+        'Audi': ['Premium', 'Premium Plus', 'Technology', 'Quattro', 'Black Edition', 'Bold Edition', 'S-Line'],
+        'Volvo': ['Momentum', 'Inscription', 'Ultimate', 'Plus', 'Bright', 'Dark', 'Recharge'],
+        'Land Rover': ['S', 'SE', 'HSE', 'X-Dynamic', 'X', 'Autobiography', 'R-Dynamic', 'First Edition', '90', '110', '130'],
+        'Other / Custom': ['Standard', 'Base', 'Mid', 'Top', 'Custom Build']
+      };
+
+      function byId(id) { return document.getElementById(id); }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function formatINR(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+      function parseAmount(v) {
+        return Number(String(v == null ? '' : v).replace(/,/g, '').replace(/[^\d.]/g, '')) || 0;
+      }
+      function formatIndianInput(v) {
+        var clean = String(v == null ? '' : v).replace(/[^\d]/g, '');
+        if (!clean) return '';
+        return Number(clean).toLocaleString('en-IN');
+      }
+      function getLocalDateStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function getLocalDateTimeNow() {
+        var d = new Date();
+        return getLocalDateStr() + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function formatIndianRegPlate(raw) {
+        var clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        var m = clean.match(/^([A-Z]{2})(\d{1,2})([A-Z]{1,3})(\d{1,4})$/);
+        return m ? (m[1] + ' ' + m[2] + ' ' + m[3] + ' ' + m[4]) : clean;
+      }
+
+      function showToast(msg) {
+        var el = byId('toastBox');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+      }
+
+      function openModal(html) {
+        byId('modalContent').innerHTML = html;
+        byId('modalBackdrop').classList.remove('hidden');
+      }
+      function closeModal() {
+        byId('modalBackdrop').classList.add('hidden');
+        byId('modalContent').innerHTML = '';
+      }
+
+      function showConfirm(title, message, confirmLabel, onConfirm) {
+        openModal(
+          '<div class="space-y-4">' +
+            '<div class="flex items-center justify-between"><h3 class="text-base font-black text-white">' + esc(title) + '</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+            '<p class="text-xs text-slate-300 leading-relaxed">' + esc(message) + '</p>' +
+            '<div class="flex justify-end gap-2 pt-2 border-t border-white/10">' +
+              '<button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold text-xs">Cancel</button>' +
+              '<button type="button" id="btnConfirmModalOk" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold text-xs">' + esc(confirmLabel || 'Confirm') + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+        var okBtn = byId('btnConfirmModalOk');
+        if (okBtn) {
+          okBtn.addEventListener('click', function () {
+            closeModal();
+            if (typeof onConfirm === 'function') onConfirm();
+          });
+        }
+      }
+
+      function seedDefaultState() {
+        var today = getLocalDateStr();
+        var items = [
+          { sku: 'BBC-0006', name: '18 NO CLIP', brand: 'Primary', bucket: 'CONSUMABLE_BULK', qty: 367, reserved: 0, price: 35 },
+          { sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', brand: 'MOCO', bucket: 'PHYSICAL_TRACKED', qty: 4, reserved: 0, price: 19500 },
+          { sku: 'BBC-0078', name: 'BLAUPUNKT PALM BAY 1000 4+64', brand: 'BLAUPUNKT', bucket: 'PHYSICAL_TRACKED', qty: 2, reserved: 0, price: 19500 },
+          { sku: 'BBC-0261', name: 'CUSTOM FITMENT & WIRING LABOUR', brand: 'BBC', bucket: 'SERVICE', qty: 0, reserved: 0, price: 1500 },
+          { sku: 'BBC-0477', name: 'FOAM WATER WASH & INTERIOR VACUUM', brand: 'BBC', bucket: 'SERVICE', qty: 0, reserved: 0, price: 800 },
+          { sku: 'BBC-0491', name: 'MOCO XL-08 8GB+256GB ANDROID QLED + 360', brand: 'MOCO', bucket: 'PHYSICAL_TRACKED', qty: 3, reserved: 0, price: 24500 }
+        ];
+        for (var i = 7; i <= 492; i++) {
+          var s = 'BBC-' + String(i).padStart(4, '0');
+          items.push({
+            sku: s,
+            name: 'BBC ACCESSORY UNIT #' + i,
+            brand: i % 3 === 0 ? 'GPNE' : (i % 2 === 0 ? 'FOCAL' : 'BBC'),
+            bucket: i % 25 === 0 ? 'SERVICE' : (i % 20 === 0 ? 'CONSUMABLE_BULK' : 'PHYSICAL_TRACKED'),
+            qty: i % 25 === 0 ? 0 : (i % 7) + 2,
+            reserved: 0,
+            price: i % 25 === 0 ? 1200 : 850 + (i % 15) * 350
+          });
+        }
+        return {
+          staff: [
+            { id: 'STF_SWATHI', name: 'Swathi Krishnan V', username: 'swathi', password: 'bbc123', role: 'MD', roleLabel: 'Managing Director', pin: '1111', phone: '9842700001', discountCap: 100, monthlySalary: 85000, isActive: true },
+            { id: 'STF_MADHAN', name: 'Madhan', username: 'madhan', password: 'bbc123', role: 'MANAGER', roleLabel: 'Workshop Manager', pin: '2222', phone: '9842700002', discountCap: 9.99, monthlySalary: 45000, isActive: true },
+            { id: 'STF_JOHN', name: 'John', username: 'john', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '3333', phone: '9842700003', discountCap: 5, monthlySalary: 25000, isActive: true },
+            { id: 'STF_CHANDRU', name: 'Chandru', username: 'chandru', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '4444', phone: '9842700004', discountCap: 5, monthlySalary: 25000, isActive: true },
+            { id: 'STF_DINESH', name: 'Dinesh', username: 'dinesh', password: 'bbc123', role: 'STOCK_SUPERVISOR', roleLabel: 'Stock Supervisor (Yard & In/Out)', pin: '5555', phone: '9842700005', discountCap: 0, monthlySalary: 24000, isActive: true },
+            { id: 'STF_GOMATHI', name: 'Gomathi', username: 'gomathi', password: 'bbc123', role: 'ACCOUNTS', roleLabel: 'Billing & Accounts Exec', pin: '6666', phone: '9842700006', discountCap: 0, monthlySalary: 26000, isActive: true },
+            { id: 'STF_MOHAN', name: 'Mohan', username: 'mohan', password: 'bbc123', role: 'ELECTRICAL', roleLabel: 'Floor & Electrical Lead', pin: '7777', phone: '9842700007', discountCap: 0, monthlySalary: 28000, isActive: true },
+            { id: 'STF_SASI', name: 'Sasi', username: 'sasi', password: 'bbc123', role: 'QC_HEAD', roleLabel: 'QC Head (Verification)', pin: '8888', phone: '9842700008', discountCap: 0, monthlySalary: 26000, isActive: true }
+          ],
+          attendance: [],
+          salaryDisbursements: [],
+          purchaseRequests: [],
+          auditLogs: [],
+          customers: [],
+          items: items,
+          enquiries: [
+            {
+              id: 'ENQ-1001', createdAt: Date.now() - 3600000 * 2, nextFollowUpDate: today,
+              customerName: 'Karthik Subramanian', phone: '9842711223', regNo: 'TN 30 BX 4512',
+              vehicleModel: 'Mahindra Thar ROXX', source: 'Call Queue',
+              lineItems: [{ sku: 'BBC-0491', name: 'MOCO XL-08 8GB+256GB ANDROID QLED + 360', qty: 1, price: 24500 }],
+              grossAmount: 24500, discountPct: 0, lastApprovedDiscountPct: 0, estimatedAmount: 24500, discountStatus: 'APPROVED',
+              step: 0, assignedTo: null, gstRequested: false, rejectionStatus: 'NONE', rejectionReason: ''
+            },
+            {
+              id: 'ENQ-1002', createdAt: Date.now() - 86400000 * 2, nextFollowUpDate: '2026-12-18',
+              customerName: 'Aravindh Raj', phone: '9842733445', regNo: 'TN 30 AZ 8819',
+              vehicleModel: 'Hyundai Creta N-Line', source: 'Walk-In',
+              lineItems: [{ sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', qty: 1, price: 19500 }],
+              grossAmount: 19500, discountPct: 8, lastApprovedDiscountPct: 4, estimatedAmount: 17940, discountStatus: 'PENDING_MADHAN',
+              step: 2, assignedTo: 'STF_JOHN', gstRequested: true, rejectionStatus: 'NONE', rejectionReason: ''
+            }
+          ],
+          jobCards: [
+            {
+              id: 'JC-2026-101', enquiryId: 'DIRECT', ownerStaffId: 'STF_JOHN',
+              customerName: 'Prakash K', phone: '9842799112', regNo: 'TN 54 AC 9999',
+              vehicleModel: 'Toyota Fortuner Legender',
+              lineItems: [
+                { sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', qty: 1, price: 19500 },
+                { sku: 'BBC-0261', name: 'CUSTOM FITMENT & WIRING LABOUR', qty: 1, price: 1500 }
+              ],
+              grossAmount: 21000, discountPct: 0, estimatedAmount: 21000,
+              advanceAmount: 5000, advanceMode: 'UPI / GPay / PhonePe', gstRequested: false,
+              vehicleCheckIn: { inTime: today + 'T09:30', outTime: '', kmsIn: 14250, kmsOut: null, thingsInside: 'Fastag, Sunglasses', photos: { front: 'OK', rear: 'OK', left: 'OK', right: 'OK', interior: 'OK' } },
+              tasks: [
+                { label: '1x 360 CAMERA 2K BIRD VIEW', done: false, missingStock: false },
+                { label: '1x CUSTOM FITMENT & WIRING LABOUR', done: false, missingStock: false }
+              ],
+              status: 'IN_PROGRESS', sentToQc: false, reworkReason: '', qcApproved: false
+            }
+          ],
+          bills: [
+            {
+              id: 'BBC-NG-26-0184', jobId: 'JC-2026-081', customerName: 'Vigneshwaran M', phone: '9842755661',
+              regNo: 'TN 54 D 4455', vehicleModel: 'Toyota Innova Hycross', billType: 'NON_GST',
+              workSummary: '1x MOCO XL-08 8GB+256GB ANDROID QLED + 360',
+              subtotal: 24500, gstAmount: 0, grandTotal: 24500, paidAmount: 10000,
+              gatePassStatus: 'LOCKED', creditApprovalStatus: 'NONE', overrideReason: ''
+            }
+          ],
+          cashLedger: [
+            {
+              receiptId: 'RCPT-1001', timestamp: today + ' 10:15', billId: 'BBC-NG-26-0184',
+              customerName: 'Vigneshwaran M', paymentMode: 'UPI / GPay / PhonePe',
+              referenceNo: 'UTR63501122', remarks: 'Part payment advance', amount: 10000, verifiedBy: 'Gomathi'
+            }
+          ]
+        };
+      }
+
+      var state = (function () {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return seedDefaultState();
+      })();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function logAudit(category, refId, summary, action, actorName, details) {
+        state.auditLogs = state.auditLogs || [];
+        state.auditLogs.unshift({
+          id: 'AUD-' + (1001 + state.auditLogs.length),
+          timestamp: getLocalDateTimeNow().replace('T', ' '),
+          category: category,
+          refId: refId || '-',
+          summary: summary || '-',
+          action: action || '-',
+          actor: actorName || (currentUser() ? currentUser().name : 'System'),
+          details: details || ''
+        });
+      }
+
+      function normalizePhoneKey(raw) {
+        var digits = String(raw || '').replace(/\D/g, '');
+        return digits.length > 10 ? digits.slice(-10) : digits;
+      }
+
+      function upsertCustomerFromJob(custName, phoneRaw, regNo, vehicleModel, jobId, estAmt, advAmt) {
+        state.customers = state.customers || [];
+        var phoneKey = normalizePhoneKey(phoneRaw);
+        if (!phoneKey) return null;
+        var cleanPlate = formatIndianRegPlate(regNo);
+        var cleanModel = String(vehicleModel || '').trim();
+        var cust = state.customers.find(function (c) { return c.phone === phoneKey; });
+        var today = getLocalDateStr();
+        if (!cust) {
+          cust = {
+            phone: phoneKey,
+            customerName: String(custName || '').trim(),
+            vehicles: [],
+            history: [],
+            firstVisit: today,
+            lastVisit: today
+          };
+          state.customers.unshift(cust);
+        } else {
+          if (custName) cust.customerName = String(custName).trim();
+          cust.lastVisit = today;
+        }
+        var hasVeh = cust.vehicles.some(function (v) { return v.regNo === cleanPlate; });
+        if (cleanPlate && !hasVeh) {
+          cust.vehicles.push({ regNo: cleanPlate, vehicleModel: cleanModel });
+        }
+        cust.history.unshift({
+          jobId: jobId,
+          date: today,
+          regNo: cleanPlate,
+          vehicleModel: cleanModel,
+          estimatedAmount: Number(estAmt) || 0,
+          advanceAmount: Number(advAmt) || 0
+        });
+        return cust;
+      }
+
+      var activeUserId = null;
+
+      function currentUser() {
+        return state.staff.find(function (s) { return s.id === activeUserId; }) || state.staff[0];
+      }
+
+      function updateBiometricLoginButton() {
+        var btn = byId('btnBiometricLogin');
+        if (!btn) return;
+        var bioMap = {};
+        try { bioMap = JSON.parse(localStorage.getItem('BBC_BIOMETRIC_MAP') || '{}'); } catch (e) {}
+        var hasAny = Object.keys(bioMap).length > 0 && Boolean(window.PublicKeyCredential);
+        btn.classList.toggle('hidden', !hasAny);
+      }
+
+      function bufferToBase64(buf) {
+        var bytes = new Uint8Array(buf);
+        var bin = '';
+        for (var i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToBuffer(b64) {
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function registerBiometricForUser(u) {
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          showToast('Fingerprint / Face ID is not supported on this browser or device.');
+          return;
+        }
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        var userIdBytes = new Uint8Array(16);
+        window.crypto.getRandomValues(userIdBytes);
+        navigator.credentials.create({
+          publicKey: {
+            challenge: challenge,
+            rp: { name: 'Big Boy Customs ERP' },
+            user: { id: userIdBytes, name: u.username, displayName: u.name },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        }).then(function (cred) {
+          var bioMap = {};
+          try { bioMap = JSON.parse(localStorage.getItem('BBC_BIOMETRIC_MAP') || '{}'); } catch (e) {}
+          bioMap[u.id] = bufferToBase64(cred.rawId);
+          localStorage.setItem('BBC_BIOMETRIC_MAP', JSON.stringify(bioMap));
+          localStorage.setItem('BBC_BIOMETRIC_LAST_USER', u.id);
+          updateBiometricLoginButton();
+          showToast('Fingerprint / Face ID enabled for ' + u.name + ' on this device!');
+        }).catch(function () {
+          showToast('Biometric setup cancelled or unavailable (requires HTTPS/localhost).');
+        });
+      }
+
+      function loginWithBiometric() {
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          showToast('Fingerprint / Face ID is not supported on this browser.');
+          return;
+        }
+        var bioMap = {};
+        try { bioMap = JSON.parse(localStorage.getItem('BBC_BIOMETRIC_MAP') || '{}'); } catch (e) {}
+        var typedUser = String((byId('loginUsernameInput') && byId('loginUsernameInput').value) || '').trim().toLowerCase();
+        var targetUser = typedUser
+          ? state.staff.find(function (s) { return String(s.username || '').toLowerCase() === typedUser && bioMap[s.id]; })
+          : state.staff.find(function (s) { return s.id === localStorage.getItem('BBC_BIOMETRIC_LAST_USER') && bioMap[s.id]; });
+        if (!targetUser) {
+          var firstId = Object.keys(bioMap)[0];
+          targetUser = state.staff.find(function (s) { return s.id === firstId; });
+        }
+        if (!targetUser || !targetUser.isActive || !bioMap[targetUser.id]) {
+          showToast('No active Fingerprint / Face ID registered for this user on this device.');
+          return;
+        }
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ id: base64ToBuffer(bioMap[targetUser.id]), type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        }).then(function () {
+          localStorage.setItem('BBC_BIOMETRIC_LAST_USER', targetUser.id);
+          loginAs(targetUser.id);
+          showToast('Signed in via Fingerprint / Face ID as ' + targetUser.name);
+        }).catch(function () {
+          showToast('Biometric verification failed or cancelled.');
+        });
+      }
+
+      function getAllowedTabs(role) {
+        if (role === 'MD') return ['dashboard', 'funnel', 'jobcards', 'billing', 'attendance'];
+        if (role === 'MANAGER') return ['dashboard', 'funnel', 'jobcards', 'billing', 'attendance'];
+        if (role === 'SALES') return ['funnel', 'jobcards'];
+        if (role === 'STOCK_SUPERVISOR') return ['jobcards'];
+        if (role === 'ACCOUNTS') return ['billing', 'jobcards'];
+        if (role === 'ELECTRICAL') return ['jobcards'];
+        if (role === 'QC_HEAD') return ['jobcards'];
+        return ['funnel'];
+      }
+
+      function getDefaultTab(role) {
+        if (role === 'MD' || role === 'MANAGER') return 'dashboard';
+        if (role === 'SALES') return 'funnel';
+        if (role === 'STOCK_SUPERVISOR') return 'jobcards';
+        if (role === 'ACCOUNTS') return 'billing';
+        if (role === 'ELECTRICAL' || role === 'QC_HEAD') return 'jobcards';
+        return 'funnel';
+      }
+
+      function updateNavBadges() {
+        var u = currentUser();
+        var pendingEnq = state.enquiries.filter(function (e) { return e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED' && (u.role !== 'SALES' || !e.assignedTo || e.assignedTo === u.id); }).length;
+        var activeJobs = state.jobCards.filter(function (j) { return !j.qcApproved && (u.role !== 'QC_HEAD' || j.sentToQc); }).length;
+        var openBills = state.bills.filter(function (b) { return !(b.paidAmount >= b.grandTotal && b.gatePassStatus === 'CLEARED'); }).length;
+        byId('badgeFunnel').textContent = pendingEnq;
+        byId('badgeJobs').textContent = activeJobs;
+        byId('badgeBilling').textContent = openBills;
+        byId('badgeStock').textContent = state.items.length;
+      }
+
+      function loginAs(staffId) {
+        activeUserId = staffId;
+        var u = currentUser();
+        byId('activeUserLabel').textContent = u.name + ' (' + u.roleLabel + ')';
+        byId('loginScreen').classList.add('hidden');
+        byId('appShell').classList.remove('hidden');
+
+        var allowed = getAllowedTabs(u.role);
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          var t = btn.getAttribute('data-tab');
+          btn.style.display = allowed.indexOf(t) !== -1 ? '' : 'none';
+        });
+        switchTab(getDefaultTab(u.role));
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.nav-tab').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.tab-view').forEach(function (v) { v.classList.add('hidden'); });
+        var target = byId('view-' + tab);
+        if (target) target.classList.remove('hidden');
+        updateNavBadges();
+        if (tab === 'dashboard') renderDashboard();
+        if (tab === 'funnel') renderFunnel();
+        if (tab === 'inventory') renderInventory();
+        if (tab === 'jobcards') renderJobCards();
+        if (tab === 'billing') renderBilling();
+        if (tab === 'attendance') renderAttendance();
+      }
+
+      function renderDashboard() {
+        var u = currentUser();
+        var isMd = u.role === 'MD';
+        var today = getLocalDateStr();
+        var presentCount = state.attendance.filter(function (a) { return a.date === today && (a.status === 'Present' || a.status === 'Half-Day'); }).length;
+        var unassignedCount = state.enquiries.filter(function (e) { return !e.assignedTo && e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED'; }).length;
+        var activeEnqList = state.enquiries.filter(function (e) { return e.assignedTo && e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED'; });
+        var s1Cnt = activeEnqList.filter(function (e) { return e.step === 1; }).length;
+        var s2Cnt = activeEnqList.filter(function (e) { return e.step === 2; }).length;
+        var s3Cnt = activeEnqList.filter(function (e) { return e.step === 3; }).length;
+        var s4Cnt = activeEnqList.filter(function (e) { return e.step === 4; }).length;
+        var activeJobs = state.jobCards.filter(function (j) { return !j.qcApproved; }).length;
+        var collected = state.cashLedger.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+
+        var pendingDisc = state.enquiries.filter(function (e) {
+          if (e.step >= 5 || e.rejectionStatus === 'APPROVED_ARCHIVED') return false;
+          if (e.discountStatus === 'PENDING_MADHAN') return true;
+          if (e.discountStatus === 'PENDING_MD' && isMd) return true;
+          return false;
+        });
+        var pendingRejects = isMd ? state.enquiries.filter(function (e) { return e.rejectionStatus === 'PENDING_MD'; }) : [];
+        var pendingCredit = isMd ? state.bills.filter(function (b) { return b.creditApprovalStatus === 'PENDING_MD'; }) : [];
+        var activeCreditOverrides = state.bills.filter(function (b) { return b.gatePassStatus === 'CREDIT_OVERRIDE' && (b.grandTotal - b.paidAmount) > 0; });
+        var overdueFollowUps = activeEnqList.filter(function (e) { return e.nextFollowUpDate && e.nextFollowUpDate < today; });
+        state.purchaseRequests = state.purchaseRequests || [];
+        var pendingPurchases = isMd ? state.purchaseRequests.filter(function (pr) { return pr.status === 'PENDING_MD_PURCHASE'; }) : [];
+
+        var creditOverrideHtml = activeCreditOverrides.map(function (b) {
+          var coBal = Math.max(0, b.grandTotal - b.paidAmount);
+          return '<div class="p-3 rounded-xl bg-[#0D0F12] border border-cyan-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div><strong class="text-white">' + esc(b.id) + ' &bull; ' + esc(b.customerName) + '</strong> &mdash; Total: <strong class="text-white">' + formatINR(b.grandTotal) + '</strong> &bull; Paid: <strong class="text-emerald-400">' + formatINR(b.paidAmount) + '</strong> &bull; Pending: <strong class="text-rose-400">' + formatINR(coBal) + '</strong></div>' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" data-bill-whatsapp="' + esc(b.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">&#128172; WhatsApp</button>' +
+              '<button type="button" data-nav-kpi="billing" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold">Open Billing</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var overdueFuHtml = overdueFollowUps.map(function (e) {
+          var ow = state.staff.find(function (s) { return s.id === e.assignedTo; });
+          return '<div class="p-3 rounded-xl bg-[#0D0F12] border border-rose-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div><strong class="text-white">' + esc(e.id) + ' &bull; ' + esc(e.customerName) + '</strong> (' + esc(e.regNo) + ') &mdash; Due: <span class="text-rose-400 font-mono-code font-bold">' + esc(e.nextFollowUpDate) + '</span> &bull; Rep: <strong>' + esc(ow ? ow.name : 'Unassigned') + '</strong></div>' +
+            '<a href="tel:' + esc(e.phone) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">&#128222; ' + esc(e.phone) + '</a>' +
+          '</div>';
+        }).join('');
+
+        var discountApprovalHtml = pendingDisc.map(function (e) {
+          return '<div class="p-3 rounded-xl bg-[#0D0F12] border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div><strong class="text-white">' + esc(e.id) + ' &bull; ' + esc(e.customerName) + '</strong> &mdash; Requested <span class="text-amber-300 font-bold">' + e.discountPct + '% Discount</span>' + (e.lastApprovedDiscountPct > 0 ? ' <span class="text-slate-400">(Prev Approved: ' + e.lastApprovedDiscountPct + '%)</span>' : '') + '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" data-approve-enq-disc="' + esc(e.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Approve</button>' +
+              '<button type="button" data-reject-enq-disc="' + esc(e.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var otherEscalationsHtml = '';
+        pendingCredit.forEach(function (b) {
+          otherEscalationsHtml += '<div class="p-3 rounded-xl bg-[#0D0F12] border border-purple-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div><span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono-code font-bold text-[10px]">GATE-PASS REQ</span> <strong class="text-white ml-1">' + esc(b.id) + ' &bull; ' + esc(b.customerName) + '</strong> &mdash; Balance Due <span class="text-rose-400 font-bold">' + formatINR(b.grandTotal - b.paidAmount) + '</span></div>' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" data-md-approve-credit="' + esc(b.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Approve &amp; Release</button>' +
+              '<button type="button" data-md-reject-credit="' + esc(b.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject</button>' +
+            '</div>' +
+          '</div>';
+        });
+        pendingRejects.forEach(function (e) {
+          otherEscalationsHtml += '<div class="p-3 rounded-xl bg-[#0D0F12] border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<div><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono-code font-bold text-[10px]">LEAD REJECTION</span> <strong class="text-white ml-1">' + esc(e.id) + ' &bull; ' + esc(e.customerName) + '</strong> (' + esc(e.vehicleModel) + ')' + (e.rejectionReason ? ' &bull; Reason: ' + esc(e.rejectionReason) : '') + '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" data-md-approve-reject="' + esc(e.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Approve &amp; Close Lead</button>' +
+              '<button type="button" data-md-deny-reject="' + esc(e.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Return to Sales</button>' +
+            '</div>' +
+          '</div>';
+        });
+
+        var purchaseQueueHtml = '';
+        if (isMd) {
+          purchaseQueueHtml = '<div class="garage-card p-5 space-y-3 border border-sky-500/30">' +
+            '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-sky-300">&#128722; 4. Purchase &amp; Missing Items Queue</h3><span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-mono-code font-bold">' + pendingPurchases.length + ' To Order</span></div>' +
+            (pendingPurchases.length ? pendingPurchases.map(function (pr) {
+              return '<div class="p-3 rounded-xl bg-[#0D0F12] border border-sky-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+                '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-sky-500/20 text-sky-300">' + esc(pr.jobId) + '</span> <strong class="text-white ml-1">' + pr.qty + 'x ' + esc(pr.name) + '</strong> &bull; Est: <span class="text-emerald-400 font-mono-code">' + formatINR(pr.price * pr.qty) + '</span> <span class="text-slate-400 ml-1">(' + esc(pr.regNo || pr.customerName) + ' &bull; By ' + esc(pr.requestedBy) + ')</span></div>' +
+                '<div class="flex gap-1.5">' +
+                  '<button type="button" data-md-mark-ordered="' + esc(pr.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Mark Ordered</button>' +
+                  '<button type="button" data-md-dismiss-po="' + esc(pr.id) + '" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-bold">Dismiss</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') : '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No pending new-item or missing-part purchase requests.</div>') +
+          '</div>';
+        }
+
+        state.auditLogs = state.auditLogs || [];
+        var auditRowsHtml = state.auditLogs.map(function (al) {
+          return '<tr class="hover:bg-white/[0.02]">' +
+            '<td class="p-2.5 font-mono-code text-slate-300">' + esc(al.timestamp) + '</td>' +
+            '<td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-white/10 text-cyan-300">' + esc(al.category) + '</span></td>' +
+            '<td class="p-2.5 font-mono-code text-white font-bold">' + esc(al.refId) + '</td>' +
+            '<td class="p-2.5 text-slate-200">' + esc(al.summary) + (al.details ? '<div class="text-[10px] text-slate-400">' + esc(al.details) + '</div>' : '') + '</td>' +
+            '<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (String(al.action).indexOf('APPROV') !== -1 || String(al.action).indexOf('ORDER') !== -1 || String(al.action).indexOf('RECEIV') !== -1 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + esc(al.action) + '</span></td>' +
+            '<td class="p-2.5 text-slate-300">' + esc(al.actor) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        byId('view-dashboard').innerHTML =
+          '<div class="grid grid-cols-2 lg:grid-cols-5 gap-4">' +
+            '<button type="button" data-nav-kpi="unassigned" class="garage-card p-5 border-l-4 border-l-amber-500 text-left hover:border-amber-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Unassigned Queue</div><div class="text-2xl font-black text-amber-300 mt-1">' + unassignedCount + '</div></button>' +
+            '<button type="button" data-nav-kpi="funnel" class="garage-card p-5 border-l-4 border-l-purple-500 text-left hover:border-purple-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">5-Step Enquiries</div><div class="text-2xl font-black text-purple-300 mt-1">' + activeEnqList.length + '</div><div class="text-[10px] font-mono-code text-slate-400 mt-1">S1:' + s1Cnt + ' S2:' + s2Cnt + ' S3:' + s3Cnt + ' S4:' + s4Cnt + '</div></button>' +
+            '<button type="button" data-nav-kpi="jobcards" class="garage-card p-5 border-l-4 border-l-cyan-500 text-left hover:border-cyan-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Active Job Cards</div><div class="text-2xl font-black text-cyan-300 mt-1">' + activeJobs + '</div></button>' +
+            '<button type="button" data-nav-kpi="billing" class="garage-card p-5 border-l-4 border-l-emerald-500 text-left hover:border-emerald-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Completed Jobs (Day 1)</div><div class="text-2xl font-black text-emerald-400 mt-1">' + state.bills.filter(function (b) { return b.paidAmount >= b.grandTotal || b.gatePassStatus === 'CLEARED'; }).length + '</div><div class="text-[11px] font-mono-code text-slate-300 mt-0.5">Collected: <strong class="text-emerald-300">' + formatINR(collected) + '</strong></div></button>' +
+            '<button type="button" data-nav-kpi="attendance" class="garage-card p-5 border-l-4 border-l-rose-500 text-left hover:border-rose-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Staff Present Today</div><div class="text-2xl font-black text-white mt-1">' + presentCount + ' / ' + state.staff.filter(function (s) { return s.isActive; }).length + '</div></button>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+            '<div class="garage-card p-5 space-y-3 border border-cyan-500/30">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-cyan-300">&#128179; 1. Credit Override Tracker</h3><span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-mono-code font-bold">' + activeCreditOverrides.length + ' Active</span></div>' +
+              (creditOverrideHtml || '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No active credit overrides pending balance.</div>') +
+            '</div>' +
+            '<div class="garage-card p-5 space-y-3 border border-rose-500/30">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-rose-300">&#9200; 2. Follow-Up Overdue</h3><span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-mono-code font-bold">' + overdueFollowUps.length + ' Overdue</span></div>' +
+              (overdueFuHtml || '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No overdue follow-ups. All leads on schedule.</div>') +
+            '</div>' +
+            '<div class="garage-card p-5 space-y-3 border border-amber-500/30">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-amber-300">&#127991; 3. Discount Approvals</h3><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-mono-code font-bold">' + pendingDisc.length + ' Pending</span></div>' +
+              (discountApprovalHtml || '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No pending discount approval requests.</div>') +
+            '</div>' +
+            (isMd ? purchaseQueueHtml : '<div class="garage-card p-5 space-y-3 border border-sky-500/20"><h3 class="text-sm font-black text-sky-300">&#128722; 4. Purchase &amp; Missing Items Queue</h3><div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">Managed exclusively by Swathi Krishnan V (MD).</div></div>') +
+          '</div>' +
+          (otherEscalationsHtml ? '<div class="garage-card p-5 space-y-3 border border-purple-500/30"><div class="flex items-center justify-between"><h3 class="text-sm font-black text-purple-300">&#9888; 5. Gate-Pass Requests &amp; Rejected Leads</h3><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-mono-code font-bold">' + (pendingCredit.length + pendingRejects.length) + ' Pending</span></div>' + otherEscalationsHtml + '</div>' : '') +
+          '<div class="garage-card p-5 space-y-3 border border-emerald-500/25">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-white">&#128220; Permanent Month-End Approvals &amp; Items Ordered Audit Log</h3><p class="text-[11px] text-slate-400">Tracks every Discount, Credit Override, Gate-Pass, Lead Rejection, and MD Purchase Order decision.</p></div><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-emerald-300 font-bold">' + state.auditLogs.length + ' Entries</span><button type="button" id="btnExportAuditCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Audit CSV</button></div></div>' +
+            '<div class="overflow-x-auto max-h-72"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Category</th><th class="p-2.5">Ref ID</th><th class="p-2.5">Summary / Details</th><th class="p-2.5 text-center">Decision</th><th class="p-2.5">By</th></tr></thead><tbody class="divide-y divide-white/5">' + (auditRowsHtml || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">No approvals or purchase order actions recorded yet.</td></tr>') + '</tbody></table></div>' +
+          '</div>' +
+          (isMd ? (function () {
+            var completedRows = state.bills.map(function (b) {
+              return '<tr class="hover:bg-white/[0.02]"><td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(b.id) + '</td><td class="p-2.5 text-white font-semibold">' + esc(b.customerName) + '</td><td class="p-2.5 text-slate-300">' + esc(b.vehicleModel || '-') + '</td><td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(b.paidAmount) + '</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'CLEARED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300') + '">' + esc(b.gatePassStatus) + '</span></td></tr>';
+            }).join('');
+            state.customers = state.customers || [];
+            var custRows = state.customers.map(function (c) {
+              var vehTxt = (c.vehicles || []).map(function (v) { return esc(v.regNo) + ' (' + esc(v.vehicleModel) + ')'; }).join('<br/>');
+              var totalEst = (c.history || []).reduce(function (s, h) { return s + (Number(h.estimatedAmount) || 0); }, 0);
+              return '<tr class="hover:bg-white/[0.02]">' +
+                '<td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(c.phone) + '</td>' +
+                '<td class="p-2.5 text-white font-semibold">' + esc(c.customerName) + '</td>' +
+                '<td class="p-2.5 text-slate-300 text-[11px]">' + (vehTxt || '-') + '</td>' +
+                '<td class="p-2.5 text-center font-mono-code text-amber-300 font-bold">' + ((c.history || []).length) + '</td>' +
+                '<td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(totalEst) + '</td>' +
+                '<td class="p-2.5 text-center font-mono-code text-slate-400">' + esc(c.lastVisit || '-') + '</td>' +
+              '</tr>';
+            }).join('');
+            return '<div class="garage-card p-5 space-y-3">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">All Completed &amp; Billed Jobs Since Day One</h3><span class="text-xs font-mono-code text-emerald-400 font-bold">' + state.bills.length + ' Jobs &bull; ' + formatINR(collected) + ' Collected</span></div>' +
+              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Invoice ID</th><th class="p-2.5">Customer</th><th class="p-2.5">Vehicle</th><th class="p-2.5 text-right">Amount Collected</th><th class="p-2.5 text-center">Gate-Pass</th></tr></thead><tbody class="divide-y divide-white/5">' + (completedRows || '<tr><td colspan="5" class="p-3 text-slate-400 text-center">No completed jobs yet.</td></tr>') + '</tbody></table></div>' +
+            '</div>' +
+            '<div class="garage-card p-5 space-y-3 border border-cyan-500/25">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-white">Permanent Customer Database (Primary Key: Phone Number)</h3><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-cyan-300 font-bold">' + state.customers.length + ' Customers</span><button type="button" id="btnExportCustomersCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Customers CSV</button></div></div>' +
+              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Phone (PK)</th><th class="p-2.5">Customer Name</th><th class="p-2.5">Registered Vehicles</th><th class="p-2.5 text-center">Visits</th><th class="p-2.5 text-right">Total Est.</th><th class="p-2.5 text-center">Last Visit</th></tr></thead><tbody class="divide-y divide-white/5">' + (custRows || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">Customers are saved permanently whenever an enquiry moves to a Job Card.</td></tr>') + '</tbody></table></div>' +
+            '</div>';
+          })() : '');
+      }
+
+      function renderFunnel() {
+        var u = currentUser();
+        var isSales = u.role === 'SALES';
+        var isMdOrMgr = u.role === 'MD' || u.role === 'MANAGER';
+        var salesList = state.staff.filter(function (s) { return s.role === 'SALES' && s.isActive; });
+        var q = String(byId('funnelSearchInput').value || '').trim().toLowerCase();
+        var unassigned = state.enquiries.filter(function (e) { return !e.assignedTo && e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED'; });
+        var active = state.enquiries.filter(function (e) {
+          if (e.step >= 5 || !e.assignedTo || e.rejectionStatus === 'APPROVED_ARCHIVED') return false;
+          if (u.role === 'SALES' && e.assignedTo !== u.id) return false;
+          if (q && (e.id + ' ' + e.customerName + ' ' + e.regNo + ' ' + e.vehicleModel).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        byId('unassignedQueueCount').textContent = unassigned.length + ' Waiting';
+        byId('unassignedQueueList').innerHTML = unassigned.length
+          ? unassigned.map(function (e) {
+              var assignActionHtml = isSales
+                ? '<button type="button" data-claim-enq="' + esc(e.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-[#0D0F12]">Take Customer</button>'
+                : (isMdOrMgr
+                    ? '<div class="flex items-center gap-1.5"><select data-assign-sel="' + esc(e.id) + '" class="px-2 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-white">' +
+                        salesList.map(function (sp) { return '<option value="' + esc(sp.id) + '">' + esc(sp.name) + '</option>'; }).join('') +
+                      '</select><button type="button" data-assign-enq="' + esc(e.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500 text-[#0D0F12]">Assign</button></div>'
+                    : '<span class="text-[11px] text-slate-500">Sales Pickup Only</span>');
+              return '<div class="p-4 rounded-xl bg-[#0D0F12] border border-amber-500/30 flex flex-wrap items-center justify-between gap-2">' +
+                '<div><div class="text-xs font-black text-white">' + esc(e.id) + ' &bull; ' + esc(e.customerName) + ' <span class="text-cyan-300 font-mono-code ml-1">' + esc(e.regNo) + '</span></div>' +
+                '<div class="text-[11px] text-slate-400">' + esc(e.vehicleModel) + ' &bull; Quote: <strong class="text-emerald-400">' + formatINR(e.estimatedAmount) + '</strong></div></div>' +
+                assignActionHtml +
+              '</div>';
+            }).join('')
+          : '<div class="text-xs text-slate-400 col-span-2">No unassigned enquiries waiting in queue.</div>';
+
+        byId('activeFunnelCount').textContent = active.length + ' Active Leads';
+        byId('activeFunnelList').innerHTML = active.length
+          ? active.map(function (e) {
+              var owner = state.staff.find(function (s) { return s.id === e.assignedTo; });
+              var itemsTxt = (e.lineItems || []).map(function (li) { return li.qty + 'x ' + li.name; }).join(', ') || 'No items';
+              var discPending = e.discountStatus === 'PENDING_MADHAN' || e.discountStatus === 'PENDING_MD';
+              var stepLabels = ['1. Est', '2. FU-1', '3. FU-2', '4. Hold', '5. Booked'];
+              var pills = stepLabels.map(function (lbl, idx) {
+                var num = idx + 1;
+                var canClick = (num <= 3 && isSales) || (num === 4 && (isSales || isMdOrMgr)) || (num === 5 && isSales && !discPending);
+                return '<button type="button" data-set-enq-step="' + esc(e.id) + '" data-step-num="' + num + '" ' + (!canClick ? 'disabled title="Restricted by role or pending approval"' : '') + ' class="px-2 py-1 rounded text-[10px] font-bold ' +
+                  (e.step === num ? 'bg-cyan-500 text-[#0D0F12]' : (!canClick ? 'bg-white/[0.03] text-slate-600 cursor-not-allowed' : 'bg-white/5 text-slate-400 hover:text-white')) + '">' + lbl + '</button>';
+              }).join('');
+              var rejBadge = e.rejectionStatus === 'PENDING_MD'
+                ? '<div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[11px] text-amber-300 font-semibold">&#9888; Not Interested / Rejected &mdash; Sent to Swathi (MD) to Investigate &amp; Approve</div>'
+                : '';
+              var todayIso = getLocalDateStr();
+              var isOverdueFu = Boolean(e.nextFollowUpDate && e.nextFollowUpDate < todayIso);
+              var isTodayFu = Boolean(e.nextFollowUpDate && e.nextFollowUpDate === todayIso);
+              var fuBadgeHtml = e.nextFollowUpDate
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' +
+                    (isOverdueFu ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : (isTodayFu ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30')) +
+                  '">' + (isOverdueFu ? '&#9888; OVERDUE FU: ' : (isTodayFu ? '&#9200; DUE TODAY: ' : 'Next FU: ')) + esc(e.nextFollowUpDate) + '</span>'
+                : '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-amber-500/15 text-amber-300">No FU Date</span>';
+              return '<div class="garage-card p-5 space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-white/5">' +
+                  '<span class="px-2 py-0.5 rounded bg-[#0D0F12] border border-cyan-500/30 text-[10px] font-mono-code font-bold text-cyan-300" data-enq-clock="' + (e.createdAt || '') + '">00d:00h:00m:00s</span>' +
+                  fuBadgeHtml +
+                '</div>' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-rose-500/20 text-rose-300">' + esc(e.id) + '</span> <strong class="text-white ml-1">' + esc(e.customerName) + '</strong> <span class="text-xs font-mono-code text-cyan-300 ml-1">' + esc(e.regNo) + '</span></div>' +
+                  '<span class="text-[11px] text-slate-400">Owner: <strong class="text-white">' + esc(owner ? owner.name : '-') + '</strong></span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-300">' + esc(e.vehicleModel) + ' &bull; Net Quote: <strong class="text-emerald-400">' + formatINR(e.estimatedAmount) + '</strong> (' + e.discountPct + '% Disc - ' + esc(e.discountStatus) + ')</div>' +
+                rejBadge +
+                '<div class="p-2.5 rounded-lg bg-[#0D0F12] text-[11px] text-slate-300">' + esc(itemsTxt) + '</div>' +
+                '<div class="flex flex-wrap gap-1.5">' + pills + '</div>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">' +
+                  '<a href="tel:' + esc(e.phone) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">&#128222; Call ' + esc(e.phone) + '</a>' +
+                  '<div class="flex flex-wrap gap-1.5">' +
+                    (isSales && e.rejectionStatus !== 'PENDING_MD' ? '<button type="button" data-open-not-interested="' + esc(e.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Not Interested</button>' : '') +
+                    '<button type="button" data-open-followup="' + esc(e.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-white">Follow-Up / Req Discount</button>' +
+                    (discPending
+                      ? '<span class="px-3 py-1.5 rounded-lg text-[11px] font-mono-code font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">&#128274; Awaiting Discount Approval</span>'
+                      : (isSales
+                          ? '<button type="button" data-step5-checkin="' + esc(e.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">Step 5: Check-In &amp; Job Card &rarr;</button>'
+                          : '<span class="px-3 py-1.5 rounded-lg text-[11px] font-mono-code font-bold bg-white/5 text-slate-400 border border-white/10">Sales Exec Only</span>')) +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="garage-card p-6 col-span-2 text-center text-xs text-slate-400">No active enquiries matching filter.</div>';
+        tickEnquiryClocks();
+      }
+
+      function renderInventory() {
+        var u = currentUser();
+        var canAudit = u.role === 'MD' || u.role === 'STOCK_SUPERVISOR';
+        var bFilter = byId('stockBucketFilter').value;
+        var q = String(byId('stockSearchInput').value || '').trim().toLowerCase();
+        var list = state.items.filter(function (i) {
+          if (bFilter !== 'ALL' && i.bucket !== bFilter) return false;
+          if (q && (i.sku + ' ' + i.name + ' ' + i.brand).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        byId('inventoryTableBody').innerHTML = list.map(function (i) {
+          var badge = i.bucket === 'SERVICE' ? 'bg-emerald-500/15 text-emerald-300' : (i.bucket === 'CONSUMABLE_BULK' ? 'bg-amber-500/15 text-amber-300' : 'bg-cyan-500/15 text-cyan-300');
+          return '<tr class="hover:bg-white/[0.02]">' +
+            '<td class="p-3 font-mono-code font-bold text-white">' + esc(i.sku) + '</td>' +
+            '<td class="p-3"><div class="font-semibold text-white">' + esc(i.name) + '</div><div class="text-[10px] text-slate-400">' + esc(i.brand) + '</div></td>' +
+            '<td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + badge + '">' + esc(i.bucket) + '</span></td>' +
+            '<td class="p-3 text-right font-mono-code font-bold text-white">' + (i.bucket === 'SERVICE' ? '-' : i.qty) + '</td>' +
+            '<td class="p-3 text-right font-mono-code text-amber-300">' + (i.reserved || 0) + '</td>' +
+            '<td class="p-3 text-right font-mono-code text-emerald-400">' + formatINR(i.price) + '</td>' +
+            '<td class="p-3 text-center">' + (canAudit && i.bucket !== 'SERVICE' ? '<button type="button" data-yard-audit="' + esc(i.sku) + '" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white">Audit</button>' : '-') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderJobCards() {
+        var u = currentUser();
+        var isMohan = u.id === 'STF_MOHAN' || u.role === 'ELECTRICAL';
+        var isDinesh = u.id === 'STF_DINESH' || u.role === 'STOCK_SUPERVISOR';
+        var isSasi = u.id === 'STF_SASI' || u.role === 'QC_HEAD';
+        var isSales = u.role === 'SALES';
+        var directBtn = byId('btnDirectVehicleCheckIn');
+        if (directBtn) directBtn.style.display = isSales ? '' : 'none';
+        var q = String(byId('jobHistorySearchInput').value || '').trim().toLowerCase();
+        var list = state.jobCards.filter(function (j) {
+          if (j.qcApproved) return false;
+          if (isSales && j.ownerStaffId !== u.id) return false;
+          if (isSasi && !j.sentToQc && j.status !== 'REWORK_REQUIRED') return false;
+          if (q && (j.id + ' ' + j.customerName + ' ' + j.regNo + ' ' + j.vehicleModel).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        byId('jobCardsList').innerHTML = list.length ? list.map(function (j) {
+          var tasks = j.tasks || [];
+          var doneCnt = tasks.filter(function (t) { return t.done; }).length;
+          var allTasksDone = tasks.length > 0 && doneCnt === tasks.length;
+          var pct = tasks.length ? Math.round((doneCnt / tasks.length) * 100) : 0;
+          var hasMissing = tasks.some(function (t) { return t.missingStock; });
+          var owner = state.staff.find(function (s) { return s.id === j.ownerStaffId; });
+          var taskHtml = tasks.map(function (t, idx) {
+            var lockCheckbox = !isMohan || Boolean(t.missingStock);
+            var poMatch = (state.purchaseRequests || []).find(function (pr) {
+              return pr.jobId === j.id && (pr.name === t.label || String(t.label || '').indexOf(pr.name) !== -1 || String(pr.name || '').indexOf(t.label) !== -1);
+            });
+            var isPoOrdered = Boolean(poMatch && poMatch.status === 'ORDERED');
+            var isPoRejected = Boolean(t.poRejected || (poMatch && poMatch.status === 'DISMISSED'));
+            var poBadgeHtml = '';
+            if (isPoRejected) {
+              poBadgeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">REJECTED BY MD</span>' +
+                '<button type="button" data-replace-rejected-item="' + esc(j.id) + '" data-task-idx="' + idx + '" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-[10px] text-cyan-300 font-bold">Add Alternative</button>';
+            } else if (t.missingStock) {
+              poBadgeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">MISSING STOCK</span>' +
+                (isPoOrdered
+                  ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">ORDERED BY MD</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">PENDING MD ORDER</span>');
+            }
+            var flagActionHtml = '';
+            if (isMohan && !t.missingStock && !isPoRejected) {
+              flagActionHtml = '<button type="button" data-toggle-task-missing="' + esc(j.id) + '" data-task-idx="' + idx + '" class="px-2 py-0.5 rounded bg-white/10 text-[10px] text-amber-300 font-bold">Flag Missing</button>';
+            } else if (isDinesh && t.missingStock && !isPoRejected) {
+              var canClear = isPoOrdered;
+              flagActionHtml = '<button type="button" data-toggle-task-missing="' + esc(j.id) + '" data-task-idx="' + idx + '" ' + (!canClear ? 'disabled title="Waiting for Swathi (MD) to mark ordered"' : '') + ' class="px-2 py-0.5 rounded text-[10px] font-bold ' + (canClear ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300' : 'bg-white/5 border border-white/10 text-slate-500 cursor-not-allowed') + '">Clear Flag</button>';
+            }
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#0D0F12] border border-white/5 text-xs">' +
+              '<label class="flex items-center gap-2 ' + (!lockCheckbox ? 'cursor-pointer' : 'opacity-65 cursor-not-allowed') + '">' +
+                '<input type="checkbox" data-toggle-job-task="' + esc(j.id) + '" data-task-idx="' + idx + '" ' + (t.done ? 'checked' : '') + ' ' + (lockCheckbox ? 'disabled title="Dinesh (Stock Supervisor) must clear Missing Flag first"' : '') + ' class="accent-emerald-500" />' +
+                '<span class="' + (t.done ? 'line-through text-slate-500' : 'text-white') + '">' + esc(t.label) + '</span>' +
+              '</label>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' + poBadgeHtml + flagActionHtml + '</div>' +
+            '</div>';
+          }).join('');
+          return '<div class="garage-card p-5 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-cyan-500/20 text-cyan-300">' + esc(j.id) + '</span> <strong class="text-white ml-1">' + esc(j.customerName) + '</strong> <a href="tel:' + esc(j.phone || '') + '" class="text-[11px] font-mono-code text-emerald-400 ml-1">&#128222; ' + esc(j.phone || '-') + '</a> <span class="text-xs font-mono-code text-cyan-300 ml-1">' + esc(j.regNo) + '</span></div>' +
+              '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (j.status === 'REWORK_REQUIRED' ? 'bg-rose-500/20 text-rose-300' : (j.sentToQc ? 'bg-cyan-500/20 text-cyan-300' : 'bg-amber-500/20 text-amber-300')) + '">' + esc(j.status) + '</span>' +
+            '</div>' +
+            '<div class="text-xs text-slate-300">' + esc(j.vehicleModel) + ' &bull; KMs In: <strong>' + (j.vehicleCheckIn ? j.vehicleCheckIn.kmsIn : 0) + '</strong> &bull; Est: <strong class="text-emerald-400">' + formatINR(j.estimatedAmount) + '</strong>' + (j.advanceAmount > 0 ? ' &bull; Adv: <strong class="text-cyan-300">' + formatINR(j.advanceAmount) + '</strong>' : '') + '</div>' +
+            (j.reworkReason ? '<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200 font-semibold">&#9888; <strong>Sasi (QC) Rework Required:</strong> ' + esc(j.reworkReason) + '</div>' : '') +
+            (hasMissing ? '<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200 font-semibold">&#9888; Missing Part Alert sent to <strong>' + esc(owner ? owner.name : 'Sales Owner') + '</strong> &amp; <strong>Swathi (MD) Purchase List</strong>. Clear Flag once arrived to complete item.</div>' : '') +
+            '<div class="space-y-1"><div class="flex justify-between text-[10px] font-mono-code text-slate-400"><span>PROGRESS</span><span>' + doneCnt + ' / ' + tasks.length + ' (' + pct + '%)</span></div><div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:' + pct + '%"></div></div></div>' +
+            '<div class="space-y-1.5">' + taskHtml + '</div>' +
+            (isMohan
+              ? '<div class="space-y-1.5 pt-2 border-t border-white/10"><label class="block text-[10px] font-mono-code uppercase text-amber-300 font-bold">Extra Fittings / Floor Lead Notes (Mohan)</label><textarea data-job-notes-input="' + esc(j.id) + '" rows="4" placeholder="Type extra fittings used or needed to complete the job..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/30 text-xs text-white focus:outline-none focus:border-amber-400">' + esc(j.mohanNotes || '') + '</textarea><div class="flex justify-end"><button type="button" data-save-job-notes="' + esc(j.id) + '" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-[#0D0F12]">Save Description</button></div></div>'
+              : (j.mohanNotes ? '<div class="p-2.5 rounded-xl bg-[#0D0F12] border border-white/10 text-[11px] text-slate-300"><div class="text-[10px] font-mono-code uppercase text-amber-300 font-bold mb-1">Floor Lead (Mohan) Extra Fittings Notes:</div>' + esc(j.mohanNotes) + '</div>' : '')) +
+            '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<button type="button" data-job-add-item="' + esc(j.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">+ Add Item (Live Stock)</button>' +
+                ((!isSasi && !isDinesh) ? '<button type="button" data-job-whatsapp="' + esc(j.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">&#128172; ' + (j.sasiQcApproved ? 'WhatsApp Collect Msg' : 'WhatsApp Update') + '</button>' : '') +
+              '</div>' +
+              (isSasi
+                ? (j.sasiQcApproved
+                    ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-mono-code bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">&#10003; Step 1 QC Done (Pending Sales QC)</span>'
+                    : '<button type="button" data-open-qc="' + esc(j.id) + '" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">Step 1 QC Sign-Off &amp; KMs Out &rarr;</button>')
+                : (isSales && j.sasiQcApproved && j.ownerStaffId === u.id
+                    ? '<button type="button" data-sales-qc-approve="' + esc(j.id) + '" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-[#0D0F12]">Step 2 Sales QC &amp; Route to Billing &rarr;</button>'
+                    : (isMohan
+                        ? (j.sentToQc
+                            ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-mono-code bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">&#10003; Sent to Sasi (QC Head)</span>'
+                            : '<button type="button" data-send-to-qc="' + esc(j.id) + '" ' + (!allTasksDone ? 'disabled title="Complete all items first"' : '') + ' class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold ' + (allTasksDone ? 'bg-emerald-500 text-[#0D0F12]' : 'bg-white/10 text-slate-500 cursor-not-allowed') + '">Complete &amp; Send to Sasi for QC &rarr;</button>')
+                        : (j.sasiQcApproved
+                            ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-mono-code bg-amber-500/15 text-amber-300 border border-amber-500/30">Pending Step 2 QC: Sales Owner</span>'
+                            : '<span class="px-2.5 py-1 rounded-lg text-[10px] font-mono-code bg-white/5 text-slate-400 border border-white/10">QC Verified: Sasi &rarr; Sales Owner</span>')))) +
+            '</div>' +
+          '</div>';
+        }).join('') : '<div class="garage-card p-6 col-span-2 text-center text-xs text-slate-400">' + (isSasi ? 'No job cards waiting for QC verification yet. Mohan will send jobs once all tasks are completed.' : 'No active job cards yet.') + '</div>';
+      }
+
+      function renderBilling() {
+        var u = currentUser();
+        var isMd = u.role === 'MD';
+        var openBills = state.bills.filter(function (b) { return !(b.paidAmount >= b.grandTotal && b.gatePassStatus === 'CLEARED'); });
+        byId('billingCardsList').innerHTML = openBills.length ? openBills.map(function (b) {
+          var bal = Math.max(0, b.grandTotal - b.paidAmount);
+          var actions = '';
+          if (bal > 0) {
+            actions += '<button type="button" data-open-collect-pay="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-[#0D0F12]">Collect Payment</button>';
+            actions += '<button type="button" data-bill-whatsapp="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">&#128172; WhatsApp Balance Reminder</button>';
+            if (b.creditApprovalStatus === 'PENDING_MD') {
+              actions += isMd
+                ? '<button type="button" data-md-approve-credit="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-[#0D0F12]">MD: Approve &amp; Release</button><button type="button" data-md-reject-credit="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Reject</button>'
+                : '<span class="text-[11px] font-mono-code text-amber-300">Pending Swathi (MD)</span>';
+            } else {
+              actions += '<button type="button" data-req-md-credit="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Request Swathi (MD) Release</button>';
+            }
+          }
+          return '<div class="garage-card p-5 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-rose-500/20 text-rose-300">' + esc(b.id) + '</span> <strong class="text-white ml-1">' + esc(b.customerName) + '</strong></div>' +
+              '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'LOCKED' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300') + '">GATE-PASS: ' + esc(b.gatePassStatus) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2 text-xs p-3 rounded-xl bg-[#0D0F12] font-mono-code">' +
+              '<div><div class="text-[10px] text-slate-400">TOTAL</div><strong class="text-white">' + formatINR(b.grandTotal) + '</strong></div>' +
+              '<div><div class="text-[10px] text-slate-400">PAID</div><strong class="text-emerald-400">' + formatINR(b.paidAmount) + '</strong></div>' +
+              '<div><div class="text-[10px] text-slate-400">BALANCE DUE</div><strong class="text-rose-400">' + formatINR(bal) + '</strong></div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">' + actions + '</div>' +
+          '</div>';
+        }).join('') : '<div class="garage-card p-6 col-span-2 text-center text-xs text-slate-400">All bills are fully paid &amp; Gate-Pass cleared. Click any Invoice ID in the Permanent Cash Audit Ledger below.</div>';
+
+        var todayStr = getLocalDateStr();
+        var period = byId('cashAuditPeriodFilter').value || 'ALL';
+        var monthPrefix = todayStr.slice(0, 7);
+        var filtered = state.cashLedger.filter(function (c) {
+          var ts = String(c.timestamp || '');
+          if (period === 'EOD') return ts.indexOf(todayStr) === 0;
+          if (period === 'MONTH') return ts.indexOf(monthPrefix) === 0;
+          return true;
+        });
+        var pTotal = filtered.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+        byId('cashAuditSummaryCards').innerHTML =
+          '<div class="p-3 rounded-xl bg-[#0D0F12] border border-white/10"><div class="text-[10px] text-slate-400 font-mono-code">PERIOD TOTAL</div><div class="text-lg font-black text-emerald-400">' + formatINR(pTotal) + '</div></div>' +
+          '<div class="p-3 rounded-xl bg-[#0D0F12] border border-white/10"><div class="text-[10px] text-slate-400 font-mono-code">RECEIPTS</div><div class="text-lg font-black text-white">' + filtered.length + '</div></div>';
+
+        byId('cashLedgerBody').innerHTML = filtered.map(function (c) {
+          return '<tr class="hover:bg-white/[0.02]">' +
+            '<td class="p-3 font-mono-code text-slate-300">' + esc(c.timestamp) + '</td>' +
+            '<td class="p-3"><button type="button" data-view-invoice-ref="' + esc(c.billId) + '" class="font-mono-code font-bold text-cyan-300 underline">' + esc(c.billId) + '</button></td>' +
+            '<td class="p-3 text-white font-semibold">' + esc(c.customerName) + '</td>' +
+            '<td class="p-3 text-slate-300">' + esc(c.paymentMode) + ' <span class="text-[10px] text-slate-500">(' + esc(c.referenceNo || '-') + ')</span></td>' +
+            '<td class="p-3 text-right font-mono-code font-bold text-emerald-400">' + formatINR(c.amount) + '</td>' +
+            '<td class="p-3 text-slate-300">' + esc(c.verifiedBy) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAttendance() {
+        var u = currentUser();
+        var isMd = u.role === 'MD';
+        var canMark = isMd || u.role === 'MANAGER';
+        var today = getLocalDateStr();
+        if (!byId('attMarkDate').value) byId('attMarkDate').value = today;
+        if (!byId('salStartDate').value) byId('salStartDate').value = today.slice(0, 7) + '-01';
+        if (!byId('salEndDate').value) byId('salEndDate').value = today;
+
+        var markDate = byId('attMarkDate').value;
+        var sStart = byId('salStartDate').value;
+        var sEnd = byId('salEndDate').value;
+        var totalPayroll = 0;
+
+        byId('attendanceTableBody').innerHTML = state.staff.map(function (s) {
+          var rec = state.attendance.find(function (a) { return a.date === markDate && a.staffId === s.id; });
+          var status = rec ? rec.status : 'Not Marked';
+          var markedBy = rec ? rec.markedBy : '-';
+          var periodRecs = state.attendance.filter(function (a) { return a.staffId === s.id && a.date >= sStart && a.date <= sEnd; });
+          var payDays = periodRecs.reduce(function (sum, a) { return sum + (a.status === 'Present' ? 1 : (a.status === 'Half-Day' ? 0.5 : 0)); }, 0);
+          var earned = Math.round(((s.monthlySalary || 0) / 30) * payDays);
+          totalPayroll += earned;
+
+          var opts = ['Not Marked', 'Present', 'Half-Day', 'Absent', 'Leave'].map(function (opt) {
+            return '<option value="' + opt + '" ' + (status === opt ? 'selected' : '') + '>' + opt + '</option>';
+          }).join('');
+
+          return '<tr class="hover:bg-white/[0.02]">' +
+            '<td class="p-3"><div class="font-bold text-white">' + esc(s.name) + '</div><div class="text-[10px] font-mono-code text-slate-400">ID: ' + esc(s.username) + ' &bull; ' + esc(s.phone) + '</div></td>' +
+            '<td class="p-3"><div class="text-cyan-300 font-semibold">' + esc(s.roleLabel) + '</div><div class="text-[10px] text-slate-400">Max Discount: ' + s.discountCap + '%</div></td>' +
+            '<td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (s.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (s.isActive ? 'ACTIVE' : 'INACTIVE') + '</span></td>' +
+            '<td class="p-3"><select data-mark-att="' + esc(s.id) + '" ' + (!canMark || !s.isActive ? 'disabled title="Inactive employee — cannot mark attendance"' : '') + ' class="px-2.5 py-1.5 rounded-lg bg-[#0D0F12] border border-white/15 text-xs text-white ' + (!s.isActive ? 'opacity-50 cursor-not-allowed' : '') + '">' + opts + '</select></td>' +
+            '<td class="p-3 text-slate-300">' + esc(markedBy) + '</td>' +
+            '<td class="p-3 text-right font-mono-code">' +
+              '<div class="text-slate-300">' + formatINR(s.monthlySalary || 0) + '/mo ' + (isMd ? '<button type="button" data-edit-salary="' + esc(s.id) + '" class="text-cyan-400 underline ml-1">Edit</button>' : '') + '</div>' +
+              '<div class="text-[11px] font-bold text-emerald-400">Earned: ' + formatINR(earned) + ' (' + payDays + 'd)</div>' +
+            '</td>' +
+            '<td class="p-3 text-center">' + (s.role === 'MD' ? '<span class="text-[10px] font-mono-code text-slate-500">MD Locked</span>' : (isMd ? '<button type="button" data-toggle-staff-active="' + esc(s.id) + '" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">' + (s.isActive ? 'Soft Deactivate' : 'Reactivate') + '</button>' : '-')) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        byId('payrollPeriodTotal').textContent = 'Period Earned Payroll: ' + formatINR(totalPayroll);
+      }
+
+      function showVehicleCheckInModal(enqId) {
+        var cEnq = enqId ? state.enquiries.find(function (x) { return x.id === enqId; }) : null;
+        window._ciPhotos = {};
+        var brandOpts = Object.keys(INDIAN_VEHICLES).map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+        openModal(
+          '<div class="space-y-4">' +
+            '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">Step 5 Vehicle Check-In, 5-Angle Photos &amp; Job Card Start</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+            '<form id="formVehicleCheckIn" data-enq-id="' + esc(cEnq ? cEnq.id : '') + '" class="space-y-3 text-xs">' +
+              (cEnq ? '<div class="p-3 rounded-xl bg-[#0D0F12] border border-cyan-500/30"><strong>' + esc(cEnq.customerName) + '</strong> &bull; ' + esc(cEnq.regNo) + ' &bull; ' + esc(cEnq.vehicleModel) + ' &bull; Net Quote: <strong class="text-emerald-400">' + formatINR(cEnq.estimatedAmount) + '</strong></div>' :
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<input name="customerName" required placeholder="Customer Name *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="\\d{10}" required placeholder="10-Digit Mobile Number *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="regNo" required placeholder="Reg Plate (TN 54 AC 9999) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-cyan-300 font-mono-code uppercase" />' +
+                  '<select id="ciCarBrand" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white">' + brandOpts + '</select>' +
+                  '<select id="ciCarModel" name="vehicleModel" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"></select>' +
+                  '<select id="ciCarVariant" name="vehicleVariant" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-amber-300"></select>' +
+                '</div>') +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div><label class="block text-slate-400 mb-1">Vehicle In-Time (Local Default) *</label><input type="datetime-local" name="inTime" value="' + getLocalDateTimeNow() + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-cyan-300 font-mono-code" /></div>' +
+                '<div><label class="block text-slate-400 mb-1">Odometer KMs In *</label><input type="number" name="kmsIn" min="0" required placeholder="e.g. 12450" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white font-mono-code" /></div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div><label class="block text-slate-400 mb-1">Advance Amount Collected (₹)</label><input type="text" inputmode="numeric" data-comma-amount="1" name="advanceAmount" value="" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /></div>' +
+                '<div><label class="block text-slate-400 mb-1">Advance Payment Mode</label><select name="advanceMode" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"><option>Cash Counter</option><option>UPI / GPay / PhonePe</option><option>Card Swipe (POS)</option><option>Bank Transfer / NEFT</option></select></div>' +
+              '</div>' +
+              '<div><label class="block text-slate-400 mb-1">Valuables / Things Inside Vehicle *</label><input name="thingsInside" required placeholder="RC Book, Fastag, Sunglasses..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div>' +
+              '<div class="space-y-2">' +
+                '<div class="flex items-center justify-between"><span class="text-slate-300 font-bold">5-Angle Inspection Photos *</span><button type="button" id="btnAutoCaptureDemo5" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">Quick-Snap All 5 Angles</button></div>' +
+                '<div class="grid grid-cols-5 gap-2 text-center text-[10px]">' +
+                  ['front', 'rear', 'left', 'right', 'interior'].map(function (a, idx) {
+                    return '<button type="button" data-snap-angle="' + a + '" id="tile-' + a + '" class="p-2 rounded-xl bg-[#0D0F12] border border-white/15 text-slate-400 font-bold">' + (idx + 1) + '. ' + a.toUpperCase() + '</button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="flex justify-end gap-2 pt-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Confirm Check-In &amp; Start Job Card</button></div>' +
+            '</form>' +
+          '</div>'
+        );
+        var bSel = byId('ciCarBrand');
+        if (bSel) {
+          var populateModels = function () {
+            var models = INDIAN_VEHICLES[bSel.value] || [];
+            byId('ciCarModel').innerHTML = models.map(function (m) { return '<option value="' + esc(bSel.value + ' ' + m) + '">' + esc(m) + '</option>'; }).join('');
+            var variants = CAR_VARIANTS[bSel.value] || ['Base', 'Mid', 'Top'];
+            var vSel = byId('ciCarVariant');
+            if (vSel) vSel.innerHTML = variants.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+          };
+          bSel.addEventListener('change', populateModels);
+          populateModels();
+        }
+      }
+
+      document.addEventListener('input', function (e) {
+        if (e.target && e.target.name === 'phone') {
+          e.target.value = String(e.target.value || '').replace(/\D/g, '').slice(0, 10);
+        }
+        if (e.target && e.target.getAttribute('data-comma-amount') === '1') {
+          e.target.value = formatIndianInput(e.target.value);
+        }
+      }, true);
+
+      document.addEventListener('blur', function (e) {
+        if (e.target && e.target.name === 'regNo') {
+          e.target.value = formatIndianRegPlate(e.target.value);
+        }
+        if (e.target && e.target.name === 'phone') {
+          var pKey = normalizePhoneKey(e.target.value);
+          var existingCust = (state.customers || []).find(function (c) { return c.phone === pKey; });
+          if (existingCust) {
+            var form = e.target.closest('form');
+            var nameInput = form ? form.querySelector('input[name="customerName"]') : null;
+            if (nameInput && !nameInput.value.trim()) nameInput.value = existingCust.customerName;
+            showToast('Returning customer found: ' + existingCust.customerName + ' (' + (existingCust.vehicles || []).length + ' car(s) on file)');
+          }
+        }
+      }, true);
+
+      byId('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var uname = String((byId('loginUsernameInput') && byId('loginUsernameInput').value) || '').trim().toLowerCase();
+        var sec = String(byId('loginSecretInput').value || '').trim();
+        var u = state.staff.find(function (s) { return String(s.username || '').toLowerCase() === uname; });
+        if (!u) { showToast('Username not found.'); return; }
+        if (!u.isActive) { showToast('Account inactive.'); return; }
+        if (sec === u.pin || sec === u.password) {
+          byId('loginSecretInput').value = '';
+          if (byId('loginUsernameInput')) byId('loginUsernameInput').value = '';
+          loginAs(u.id);
+        } else {
+          showToast('Invalid password or PIN.');
+        }
+      });
+
+      byId('btnLockApp').addEventListener('click', function () {
+        activeUserId = null;
+        byId('appShell').classList.add('hidden');
+        byId('loginScreen').classList.remove('hidden');
+        updateBiometricLoginButton();
+      });
+
+      ['funnelSearchInput', 'stockSearchInput', 'jobHistorySearchInput'].forEach(function (id) {
+        var el = byId(id);
+        if (el) el.addEventListener('input', function () {
+          if (id === 'funnelSearchInput') renderFunnel();
+          if (id === 'stockSearchInput') renderInventory();
+          if (id === 'jobHistorySearchInput') renderJobCards();
+        });
+      });
+
+      byId('stockBucketFilter').addEventListener('change', renderInventory);
+      byId('cashAuditPeriodFilter').addEventListener('change', renderBilling);
+      byId('attMarkDate').addEventListener('change', renderAttendance);
+      byId('salStartDate').addEventListener('change', renderAttendance);
+      byId('salEndDate').addEventListener('change', renderAttendance);
+
+      document.addEventListener('change', function (e) {
+        var attSel = e.target.closest('[data-mark-att]');
+        if (attSel) {
+          var u = currentUser();
+          var sid = attSel.getAttribute('data-mark-att');
+          var targetStaff = state.staff.find(function (s) { return s.id === sid; });
+          if (targetStaff && !targetStaff.isActive) {
+            showToast('Cannot mark attendance for a deactivated employee.');
+            renderAttendance();
+            return;
+          }
+          var dt = byId('attMarkDate').value || getLocalDateStr();
+          var val = attSel.value;
+          var idx = state.attendance.findIndex(function (a) { return a.date === dt && a.staffId === sid; });
+          if (val === 'Not Marked') {
+            if (idx >= 0) state.attendance.splice(idx, 1);
+          } else if (idx >= 0) {
+            state.attendance[idx].status = val;
+            state.attendance[idx].markedBy = u.name;
+          } else {
+            state.attendance.push({ date: dt, staffId: sid, status: val, markedBy: u.name });
+          }
+          if (dt < byId('salStartDate').value || dt > byId('salEndDate').value) {
+            byId('salStartDate').value = dt.slice(0, 7) + '-01';
+            byId('salEndDate').value = dt;
+          }
+          saveState();
+          renderAttendance();
+          showToast('Attendance updated for ' + dt);
+          return;
+        }
+
+        var tgl = e.target.closest('[data-toggle-job-task]');
+        if (tgl) {
+          var u2 = currentUser();
+          if (u2.id !== 'STF_MOHAN' && u2.role !== 'ELECTRICAL') { showToast('Only Mohan (Electrical) can mark tasks completed.'); return; }
+          var job = state.jobCards.find(function (j) { return j.id === tgl.getAttribute('data-toggle-job-task'); });
+          var tIdx = Number(tgl.getAttribute('data-task-idx'));
+          if (job && job.tasks[tIdx]) {
+            if (job.tasks[tIdx].missingStock) {
+              tgl.checked = false;
+              showToast('Clear Missing Flag first once the part arrives.');
+              return;
+            }
+            job.tasks[tIdx].done = tgl.checked;
+            saveState();
+            renderJobCards();
+          }
+        }
+      });
+
+      document.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var u = currentUser();
+
+        if (e.target.id === 'formNewEnquiry') {
+          var fd = new FormData(e.target);
+          var names = e.target.querySelectorAll('input[name="itemName[]"]');
+          var qtys = e.target.querySelectorAll('input[name="itemQty[]"]');
+          var prices = e.target.querySelectorAll('input[name="itemPrice[]"]');
+          var newFlags = e.target.querySelectorAll('input[name="itemIsNew[]"]');
+          var lineItems = [];
+          var gross = 0;
+          for (var li = 0; li < names.length; li++) {
+            var pName = String(names[li].value || '').trim();
+            if (!pName) continue;
+            var pQty = Math.max(1, Number(qtys[li].value) || 1);
+            var pPrice = Math.max(0, parseAmount(prices[li].value));
+            var pIsNew = Boolean(newFlags[li] && newFlags[li].checked);
+            lineItems.push({ sku: pIsNew ? 'NEW_ITEM' : 'MANUAL', name: pName, qty: pQty, price: pPrice, isNewItem: pIsNew });
+            gross += pQty * pPrice;
+          }
+          if (!lineItems.length) { showToast('Please enter at least one product or accessory.'); return; }
+          var disc = Math.max(0, Number(fd.get('discountPct')) || 0);
+          var net = Math.round(gross * (1 - disc / 100));
+          var dStatus = disc <= 5 ? 'APPROVED' : (disc < 10 ? (u.role === 'MD' || u.role === 'MANAGER' ? 'APPROVED' : 'PENDING_MADHAN') : (u.role === 'MD' ? 'APPROVED' : 'PENDING_MD'));
+          var fullModel = String(fd.get('vehicleModel') || '').trim();
+          var vVar = String(fd.get('vehicleVariant') || '').trim();
+          if (vVar && fullModel.indexOf(vVar) === -1) fullModel = fullModel + ' ' + vVar;
+          state.enquiries.unshift({
+            id: 'ENQ-' + (1001 + state.enquiries.length),
+            createdAt: Date.now(),
+            nextFollowUpDate: String(fd.get('nextFollowUpDate') || getLocalDateStr()),
+            customerName: String(fd.get('customerName') || '').trim(),
+            phone: String(fd.get('phone') || '').trim(),
+            regNo: formatIndianRegPlate(fd.get('regNo')),
+            vehicleModel: fullModel,
+            source: u.role === 'SALES' ? 'Walk-In' : 'MD/Manager Queue',
+            lineItems: lineItems,
+            grossAmount: gross, discountPct: disc, lastApprovedDiscountPct: dStatus === 'APPROVED' ? disc : 0, estimatedAmount: net, discountStatus: dStatus,
+            step: u.role === 'SALES' ? 1 : 0, assignedTo: u.role === 'SALES' ? u.id : null,
+            gstRequested: Boolean(fd.get('gstRequested')), rejectionStatus: 'NONE', rejectionReason: ''
+          });
+          if (byId('funnelSearchInput')) byId('funnelSearchInput').value = '';
+          saveState(); closeModal(); switchTab('funnel');
+          showToast('Enquiry created' + (u.role === 'SALES' ? '!' : ' & routed to Unassigned Queue!'));
+          return;
+        }
+
+        if (e.target.id === 'formFollowUp') {
+          var fFd = new FormData(e.target);
+          var fe = state.enquiries.find(function (x) { return x.id === e.target.getAttribute('data-enq-id'); });
+          if (fe) {
+            if (fe.discountStatus === 'APPROVED') {
+              fe.lastApprovedDiscountPct = Number(fe.discountPct) || 0;
+            }
+            var nd = Math.max(0, Number(fFd.get('discountPct')) || 0);
+            fe.discountPct = nd;
+            if (fFd.get('nextFollowUpDate')) fe.nextFollowUpDate = String(fFd.get('nextFollowUpDate'));
+            fe.estimatedAmount = Math.round(fe.grossAmount * (1 - nd / 100));
+            fe.discountStatus = nd <= 5 ? 'APPROVED' : (nd < 10 ? (u.role === 'MD' || u.role === 'MANAGER' ? 'APPROVED' : 'PENDING_MADHAN') : (u.role === 'MD' ? 'APPROVED' : 'PENDING_MD'));
+            if (fe.discountStatus === 'APPROVED') fe.lastApprovedDiscountPct = nd;
+            saveState(); closeModal(); renderFunnel();
+            showToast('Updated discount status: ' + fe.discountStatus + ' • Next FU: ' + (fe.nextFollowUpDate || '-'));
+          }
+          return;
+        }
+
+        if (e.target.id === 'formNotInterested') {
+          var nFd = new FormData(e.target);
+          var ne = state.enquiries.find(function (x) { return x.id === e.target.getAttribute('data-enq-id'); });
+          if (ne) {
+            ne.rejectionStatus = 'PENDING_MD';
+            ne.rejectionReason = String(nFd.get('reason') || '').trim();
+            saveState(); closeModal(); renderFunnel();
+            showToast('Sent to Swathi Krishnan V (MD) to investigate & approve.');
+          }
+          return;
+        }
+
+        if (e.target.id === 'formVehicleCheckIn') {
+          if (u.role !== 'SALES') {
+            showToast('Only Sales Executives are authorized to create Job Cards.'); return;
+          }
+          var ciFd = new FormData(e.target);
+          var cEnq = state.enquiries.find(function (x) { return x.id === e.target.getAttribute('data-enq-id'); });
+          if (cEnq && (cEnq.discountStatus === 'PENDING_MADHAN' || cEnq.discountStatus === 'PENDING_MD')) {
+            showToast('Discount approval is still pending. Step 5 check-in is blocked.'); return;
+          }
+          var p = window._ciPhotos || {};
+          if (!p.front || !p.rear || !p.left || !p.right || !p.interior) {
+            showToast('All 5 inspection photos are required before check-in.'); return;
+          }
+          if (cEnq) cEnq.step = 5;
+          var itemsList = cEnq ? (cEnq.lineItems || []) : [];
+          var advAmt = Math.max(0, parseAmount(ciFd.get('advanceAmount')));
+          var advMode = String(ciFd.get('advanceMode') || 'Cash Counter');
+          var newJobId = 'JC-2026-' + (101 + state.jobCards.length);
+          state.jobCards.unshift({
+            id: newJobId,
+            enquiryId: cEnq ? cEnq.id : 'DIRECT',
+            ownerStaffId: cEnq ? cEnq.assignedTo : u.id,
+            customerName: cEnq ? cEnq.customerName : String(ciFd.get('customerName') || '').trim(),
+            phone: cEnq ? cEnq.phone : String(ciFd.get('phone') || '').trim(),
+            regNo: cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
+            vehicleModel: cEnq ? cEnq.vehicleModel : (String(ciFd.get('vehicleModel') || '').trim() + (ciFd.get('vehicleVariant') ? ' ' + String(ciFd.get('vehicleVariant')).trim() : '')),
+            lineItems: itemsList.slice(),
+            grossAmount: cEnq ? (Number(cEnq.grossAmount) || 0) : 0,
+            discountPct: cEnq ? (Number(cEnq.discountPct) || 0) : 0,
+            estimatedAmount: cEnq ? (Number(cEnq.estimatedAmount) || 0) : 0,
+            advanceAmount: advAmt,
+            advanceMode: advMode,
+            gstRequested: cEnq ? Boolean(cEnq.gstRequested) : false,
+            vehicleCheckIn: {
+              inTime: String(ciFd.get('inTime') || getLocalDateTimeNow()),
+              outTime: '',
+              kmsIn: Number(ciFd.get('kmsIn')) || 0,
+              kmsOut: null,
+              thingsInside: String(ciFd.get('thingsInside') || '').trim(),
+              photos: Object.assign({}, p)
+            },
+            tasks: itemsList.map(function (li) { return { label: li.qty + 'x ' + li.name + (li.isNewItem ? ' [NEW ITEM - PURCHASE]' : ''), done: false, missingStock: Boolean(li.isNewItem) }; }),
+            status: 'IN_PROGRESS', sentToQc: false, reworkReason: '', qcApproved: false
+          });
+          state.purchaseRequests = state.purchaseRequests || [];
+          var newItemsCount = 0;
+          itemsList.forEach(function (li, idx) {
+            if (li.isNewItem) {
+              newItemsCount++;
+              state.purchaseRequests.unshift({
+                id: 'PO-' + Date.now() + '-' + idx,
+                jobId: newJobId,
+                customerName: cEnq ? cEnq.customerName : String(ciFd.get('customerName') || '').trim(),
+                regNo: cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
+                name: li.name, qty: li.qty, price: li.price,
+                requestedBy: u.name, status: 'PENDING_MD_PURCHASE'
+              });
+            }
+          });
+          if (advAmt > 0) {
+            state.cashLedger.unshift({
+              receiptId: 'RCPT-' + (1001 + state.cashLedger.length),
+              timestamp: getLocalDateTimeNow().replace('T', ' '),
+              billId: newJobId + ' (ADV)',
+              customerName: cEnq ? cEnq.customerName : String(ciFd.get('customerName') || '').trim(),
+              paymentMode: advMode, referenceNo: 'JOB_ADVANCE',
+              remarks: 'Advance collected at Vehicle Check-In', amount: advAmt, verifiedBy: u.name
+            });
+          }
+          upsertCustomerFromJob(
+            cEnq ? cEnq.customerName : String(ciFd.get('customerName') || '').trim(),
+            cEnq ? cEnq.phone : String(ciFd.get('phone') || '').trim(),
+            cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
+            cEnq ? cEnq.vehicleModel : (String(ciFd.get('vehicleModel') || '').trim() + (ciFd.get('vehicleVariant') ? ' ' + String(ciFd.get('vehicleVariant')).trim() : '')),
+            newJobId,
+            cEnq ? (Number(cEnq.estimatedAmount) || 0) : 0,
+            advAmt
+          );
+          saveState(); closeModal(); switchTab('jobcards');
+          showToast('Job Card started & customer saved permanently!' + (newItemsCount > 0 ? ' ' + newItemsCount + ' new item(s) sent to MD Purchase List!' : ''));
+          return;
+        }
+
+        if (e.target.id === 'formAddJobItem') {
+          var aFd = new FormData(e.target);
+          var job = state.jobCards.find(function (j) { return j.id === e.target.getAttribute('data-job-id'); });
+          var itemName = String(aFd.get('itemName') || '').trim();
+          var qty = Math.max(1, Number(aFd.get('qty')) || 1);
+          var price = Math.max(0, parseAmount(aFd.get('price')));
+          var isNewItem = Boolean(aFd.get('isNewItem'));
+          if (job && itemName) {
+            job.lineItems = job.lineItems || [];
+            job.tasks = job.tasks || [];
+            job.lineItems.push({ sku: isNewItem ? 'NEW_ITEM' : 'MANUAL', name: itemName, qty: qty, price: price, isNewItem: isNewItem });
+            job.tasks.push({ label: qty + 'x ' + itemName + (isNewItem ? ' [NEW ITEM - PURCHASE]' : ''), done: false, missingStock: isNewItem });
+            job.grossAmount = (job.grossAmount || 0) + price * qty;
+            job.estimatedAmount = Math.round(job.grossAmount * (1 - (job.discountPct || 0) / 100));
+            if (isNewItem) {
+              state.purchaseRequests = state.purchaseRequests || [];
+              state.purchaseRequests.unshift({
+                id: 'PO-' + Date.now(),
+                jobId: job.id,
+                customerName: job.customerName,
+                regNo: job.regNo,
+                name: itemName, qty: qty, price: price,
+                requestedBy: u.name, status: 'PENDING_MD_PURCHASE'
+              });
+            }
+            saveState(); closeModal(); renderJobCards();
+            showToast('Added ' + qty + 'x ' + itemName + (isNewItem ? ' & sent to MD Purchase List!' : ' to Job Card.'));
+          }
+          return;
+        }
+
+        if (e.target.id === 'formReplaceRejectedItem') {
+          var rrFd = new FormData(e.target);
+          var rrJob = state.jobCards.find(function (j) { return j.id === e.target.getAttribute('data-job-id'); });
+          var rrIdx = Number(e.target.getAttribute('data-task-idx'));
+          var altName = String(rrFd.get('itemName') || '').trim();
+          var altQty = Math.max(1, Number(rrFd.get('qty')) || 1);
+          var altPrice = Math.max(0, parseAmount(rrFd.get('price')));
+          if (rrJob && rrJob.tasks && rrJob.tasks[rrIdx] && altName) {
+            var oldLabel = rrJob.tasks[rrIdx].label;
+            var oldLine = (rrJob.lineItems && rrJob.lineItems[rrIdx]) ? rrJob.lineItems[rrIdx] : null;
+            var oldTotal = oldLine ? ((Number(oldLine.price) || 0) * (Number(oldLine.qty) || 1)) : 0;
+            rrJob.tasks[rrIdx] = { label: altQty + 'x ' + altName, done: false, missingStock: false, poRejected: false };
+            if (rrJob.lineItems && rrJob.lineItems[rrIdx]) {
+              rrJob.lineItems[rrIdx] = { sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false };
+            } else {
+              rrJob.lineItems = rrJob.lineItems || [];
+              rrJob.lineItems.push({ sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false });
+            }
+            rrJob.grossAmount = Math.max(0, (rrJob.grossAmount || 0) - oldTotal + (altPrice * altQty));
+            rrJob.estimatedAmount = Math.round(rrJob.grossAmount * (1 - (rrJob.discountPct || 0) / 100));
+            logAudit('ALTERNATIVE_ITEM', rrJob.id, 'Replaced "' + oldLabel + '" with "' + altQty + 'x ' + altName + '"', 'REPLACED', u.name, 'Price: ' + formatINR(altPrice * altQty));
+            saveState(); closeModal(); renderJobCards(); updateNavBadges();
+            showToast('Replaced rejected item with alternative: ' + altQty + 'x ' + altName);
+          }
+          return;
+        }
+
+        if (e.target.id === 'formQcSignOff') {
+          if (u.id !== 'STF_SASI' && u.role !== 'QC_HEAD') { showToast('Only Sasi (QC Head) is authorized for QC verification.'); return; }
+          var qFd = new FormData(e.target);
+          var qj = state.jobCards.find(function (j) { return j.id === e.target.getAttribute('data-job-id'); });
+          if (qj) {
+            var kmsOut = Number(qFd.get('kmsOut'));
+            if (kmsOut < qj.vehicleCheckIn.kmsIn) { showToast('KMs Out cannot be less than KMs In.'); return; }
+            qj.vehicleCheckIn.kmsOut = kmsOut;
+            qj.vehicleCheckIn.outTime = String(qFd.get('outTime') || getLocalDateTimeNow());
+            qj.sasiQcApproved = true;
+            qj.status = 'PENDING_SALES_QC';
+            qj.reworkReason = '';
+            saveState(); closeModal(); renderJobCards(); updateNavBadges();
+            showToast('Step 1 QC Verified by Sasi! Routed to Sales Executive for Step 2 QC.');
+          }
+          return;
+        }
+
+        if (e.target.id === 'formCollectPay') {
+          var cpFd = new FormData(e.target);
+          var cpBill = state.bills.find(function (x) { return x.id === e.target.getAttribute('data-bill-id'); });
+          if (cpBill) {
+            var payAmt = Math.max(0, parseAmount(cpFd.get('amount')));
+            var bal = Math.max(0, cpBill.grandTotal - cpBill.paidAmount);
+            if (payAmt <= 0) { showToast('Enter a valid payment amount.'); return; }
+            if (payAmt > bal) payAmt = bal;
+            cpBill.paidAmount = (Number(cpBill.paidAmount) || 0) + payAmt;
+            if (cpBill.paidAmount >= cpBill.grandTotal) {
+              cpBill.gatePassStatus = 'CLEARED';
+            }
+            state.cashLedger.unshift({
+              receiptId: 'RCPT-' + (1001 + state.cashLedger.length),
+              timestamp: getLocalDateTimeNow().replace('T', ' '),
+              billId: cpBill.id,
+              customerName: cpBill.customerName,
+              paymentMode: String(cpFd.get('paymentMode') || 'Cash Counter'),
+              referenceNo: String(cpFd.get('referenceNo') || '').trim(),
+              remarks: String(cpFd.get('remarks') || '').trim(),
+              amount: payAmt,
+              verifiedBy: u.name
+            });
+            logAudit('PAYMENT', cpBill.id, cpBill.customerName + ' — ' + formatINR(payAmt), cpBill.gatePassStatus === 'CLEARED' ? 'CLEARED' : 'PART_PAID', u.name, String(cpFd.get('paymentMode') || ''));
+            saveState(); closeModal(); renderBilling(); updateNavBadges();
+            showToast('Receipt saved! Collected ' + formatINR(payAmt) + (cpBill.gatePassStatus === 'CLEARED' ? ' • Gate-Pass CLEARED' : ''));
+          }
+          return;
+        }
+
+        if (e.target.id === 'formResetPassword') {
+          var rpFd = new FormData(e.target);
+          var currSec = String(rpFd.get('currentSecret') || '').trim();
+          var newPwd = String(rpFd.get('newPassword') || '').trim();
+          var confPwd = String(rpFd.get('confirmPassword') || '').trim();
+          var newPin = String(rpFd.get('newPin') || '').trim();
+          if (currSec !== u.password && currSec !== u.pin) {
+            showToast('Current password or PIN is incorrect.');
+            return;
+          }
+          if (newPwd && newPwd !== confPwd) {
+            showToast('New password and confirm password do not match.');
+            return;
+          }
+          if (newPin && !/^\d{4}$/.test(newPin)) {
+            showToast('Quick PIN must be exactly 4 digits.');
+            return;
+          }
+          if (!newPwd && !newPin) {
+            showToast('Enter a new password or a new 4-digit PIN.');
+            return;
+          }
+          if (newPwd) u.password = newPwd;
+          if (newPin) u.pin = newPin;
+          saveState(); closeModal();
+          showToast('Credentials updated successfully for ' + u.name + '!');
+          return;
+        }
+
+        if (e.target.id === 'formEditBaseSalary') {
+          if (u.role !== 'MD') { showToast('Only Swathi (MD) can edit base salaries.'); return; }
+          var salFd = new FormData(e.target);
+          var salStaff = state.staff.find(function (s) { return s.id === e.target.getAttribute('data-staff-id'); });
+          if (salStaff) {
+            salStaff.monthlySalary = Math.max(0, parseAmount(salFd.get('monthlySalary')));
+            logAudit('SALARY', salStaff.id, salStaff.name + ' base salary updated to ' + formatINR(salStaff.monthlySalary), 'UPDATED', u.name, '');
+            saveState(); closeModal(); renderAttendance();
+            showToast('Updated base salary for ' + salStaff.name + ' to ' + formatINR(salStaff.monthlySalary) + '/mo');
+          }
+          return;
+        }
+
+        if (e.target.id === 'formYardAudit') {
+          var yaFd = new FormData(e.target);
+          var yaItem = state.items.find(function (i) { return i.sku === e.target.getAttribute('data-sku'); });
+          if (yaItem) {
+            yaItem.qty = Math.max(0, Number(yaFd.get('qty')) || 0);
+            saveState(); closeModal(); renderInventory();
+            showToast('Updated stock for ' + yaItem.sku + ' to ' + yaItem.qty);
+          }
+          return;
+        }
+
+        if (e.target.id === 'formCreateUser') {
+          if (u.role !== 'MD') { showToast('Only Swathi (MD) can create new users.'); return; }
+          var cuFd = new FormData(e.target);
+          var cuUname = String(cuFd.get('username') || '').trim().toLowerCase();
+          if (!cuUname || state.staff.some(function (s) { return String(s.username || '').toLowerCase() === cuUname; })) {
+            showToast('Username is required and must be unique.');
+            return;
+          }
+          var cuRole = String(cuFd.get('role') || 'SALES');
+          var roleLabels = { MD: 'Managing Director', MANAGER: 'Workshop Manager', SALES: 'Sales Executive', STOCK_SUPERVISOR: 'Stock Supervisor (Yard & In/Out)', ACCOUNTS: 'Billing & Accounts Exec', ELECTRICAL: 'Floor & Electrical Lead', QC_HEAD: 'QC Head (Verification)' };
+          var discCap = cuRole === 'MD' ? 100 : (cuRole === 'MANAGER' ? 9.99 : (cuRole === 'SALES' ? 5 : 0));
+          var newStaff = {
+            id: 'STF_' + Date.now(),
+            name: String(cuFd.get('name') || '').trim(),
+            username: cuUname,
+            password: String(cuFd.get('password') || 'bbc123').trim() || 'bbc123',
+            pin: String(cuFd.get('pin') || '0000').replace(/\D/g, '').slice(0, 4) || '0000',
+            role: cuRole,
+            roleLabel: roleLabels[cuRole] || cuRole,
+            phone: String(cuFd.get('phone') || '').replace(/\D/g, '').slice(0, 10),
+            discountCap: discCap,
+            monthlySalary: Math.max(0, parseAmount(cuFd.get('monthlySalary'))),
+            isActive: true
+          };
+          state.staff.push(newStaff);
+          logAudit('STAFF', newStaff.id, 'Created user ' + newStaff.name + ' (' + newStaff.roleLabel + ')', 'CREATED', u.name, 'Login ID: ' + newStaff.username);
+          saveState(); closeModal(); renderAttendance();
+          showToast('Created new user: ' + newStaff.name);
+          return;
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        var u = currentUser();
+
+        if (e.target.closest('[data-close-modal]') || e.target.id === 'modalBackdrop') {
+          closeModal();
+          return;
+        }
+
+        if (e.target.closest('#btnBiometricLogin')) {
+          loginWithBiometric();
+          return;
+        }
+
+        if (e.target.closest('#btnEnableBiometric')) {
+          registerBiometricForUser(u);
+          return;
+        }
+
+        if (e.target.closest('#btnOpenResetPassword')) {
+          openModal(
+            '<div class="space-y-4">' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">&#128273; Reset Password &amp; Quick PIN (' + esc(u.name) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<form id="formResetPassword" class="space-y-3 text-xs">' +
+                '<div><label class="block text-slate-400 mb-1">Current Password or 4-Digit PIN *</label><input type="password" name="currentSecret" required placeholder="Verify current password or PIN" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div><label class="block text-slate-400 mb-1">New Password (Optional)</label><input type="password" name="newPassword" placeholder="Enter new password" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div>' +
+                  '<div><label class="block text-slate-400 mb-1">Confirm New Password</label><input type="password" name="confirmPassword" placeholder="Re-enter new password" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div>' +
+                '</div>' +
+                '<div><label class="block text-amber-300 font-bold mb-1">New 4-Digit Quick PIN (Optional)</label><input type="password" name="newPin" maxlength="4" pattern="\\d{4}" placeholder="e.g. 2468" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/30 text-amber-300 font-mono-code" /></div>' +
+                '<div class="p-3 rounded-xl bg-[#0D0F12] border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2">' +
+                  '<div><div class="font-bold text-emerald-300">Fingerprint / Face ID (iPhone &amp; Android)</div><div class="text-[10px] text-slate-400">Bind this device so you can sign in with one touch.</div></div>' +
+                  '<button type="button" id="btnEnableBiometric" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">Enable on This Device</button>' +
+                '</div>' +
+                '<div class="flex justify-end gap-2 pt-2 border-t border-white/10"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Save New Credentials</button></div>' +
+              '</form>' +
+            '</div>'
+          );
+          return;
+        }
+
+        var tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) {
+          switchTab(tabBtn.getAttribute('data-tab'));
+          return;
+        }
+
+        var kpiNavBtn = e.target.closest('[data-nav-kpi]');
+        if (kpiNavBtn) {
+          var targetKpi = kpiNavBtn.getAttribute('data-nav-kpi');
+          if (targetKpi === 'unassigned') {
+            switchTab('funnel');
+            var uqEl = byId('unassignedQueueList');
+            if (uqEl && uqEl.scrollIntoView) uqEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            switchTab(targetKpi);
+          }
+          return;
+        }
+
+        var billWaBtn = e.target.closest('[data-bill-whatsapp]');
+        if (billWaBtn) {
+          var wb = state.bills.find(function (x) { return x.id === billWaBtn.getAttribute('data-bill-whatsapp'); });
+          if (wb) {
+            var bPhone = String(wb.phone || '').replace(/\D/g, '');
+            if (bPhone.length === 10) bPhone = '91' + bPhone;
+            var bTotal = Number(wb.grandTotal) || 0;
+            var bPaid = Number(wb.paidAmount) || 0;
+            var bPending = Math.max(0, bTotal - bPaid);
+            var bMsg = '*Big Boy Customs — Payment Balance Reminder*\n' +
+              'Invoice ID: ' + wb.id + '\n' +
+              'Customer: ' + wb.customerName + '\n' +
+              'Vehicle: ' + (wb.vehicleModel || '-') + ' (' + (wb.regNo || '-') + ')\n\n' +
+              '*Total Amount:* ' + formatINR(bTotal) + '\n' +
+              '*Paid Amount:* ' + formatINR(bPaid) + '\n' +
+              '*Pending Amount:* ' + formatINR(bPending) + '\n\n' +
+              'Kindly arrange the pending payment at your earliest convenience. Thank you!';
+            window.open('https://wa.me/' + bPhone + '?text=' + encodeURIComponent(bMsg), '_blank');
+            showToast('Opening WhatsApp balance reminder for ' + wb.customerName);
+          }
+          return;
+        }
+
+        var assignBtn = e.target.closest('[data-assign-enq]');
+        if (assignBtn) {
+          if (u.role !== 'MD' && u.role !== 'MANAGER') { showToast('Only MD or Manager can assign enquiries.'); return; }
+          var aEnqId = assignBtn.getAttribute('data-assign-enq');
+          var aSel = document.querySelector('[data-assign-sel="' + aEnqId + '"]');
+          var aEnq = state.enquiries.find(function (x) { return x.id === aEnqId; });
+          if (aEnq && aSel && aSel.value) {
+            var sp = state.staff.find(function (s) { return s.id === aSel.value; });
+            aEnq.assignedTo = aSel.value;
+            aEnq.step = aEnq.step < 1 ? 1 : aEnq.step;
+            saveState(); renderFunnel(); updateNavBadges();
+            showToast('Assigned ' + aEnq.customerName + ' to ' + (sp ? sp.name : 'Sales') + '!');
+          }
+          return;
+        }
+
+        var claimBtn = e.target.closest('[data-claim-enq]');
+        if (claimBtn) {
+          if (u.role !== 'SALES') { showToast('Only Sales Executives can take customers from the queue.'); return; }
+          var cEnqId = claimBtn.getAttribute('data-claim-enq');
+          var cEnq = state.enquiries.find(function (x) { return x.id === cEnqId; });
+          if (cEnq && !cEnq.assignedTo) {
+            cEnq.assignedTo = u.id;
+            cEnq.step = cEnq.step < 1 ? 1 : cEnq.step;
+            saveState(); renderFunnel(); updateNavBadges();
+            showToast('Assigned ' + cEnq.customerName + ' to ' + u.name + '!');
+          }
+          return;
+        }
+
+        var appDisc = e.target.closest('[data-approve-enq-disc]');
+        if (appDisc) {
+          var ae = state.enquiries.find(function (x) { return x.id === appDisc.getAttribute('data-approve-enq-disc'); });
+          if (ae) {
+            showConfirm(
+              'Approve Discount',
+              'Approve ' + ae.discountPct + '% discount for ' + ae.customerName + ' (' + ae.id + ')? Net Quote: ' + formatINR(ae.estimatedAmount),
+              'Yes, Approve',
+              function () {
+                ae.discountStatus = 'APPROVED';
+                ae.lastApprovedDiscountPct = Number(ae.discountPct) || 0;
+                logAudit('DISCOUNT', ae.id, ae.customerName + ' — ' + ae.discountPct + '% Discount', 'APPROVED', u.name, 'Net Quote: ' + formatINR(ae.estimatedAmount));
+                saveState(); renderDashboard(); showToast('Discount approved!');
+              }
+            );
+          }
+          return;
+        }
+
+        var rejDisc = e.target.closest('[data-reject-enq-disc]');
+        if (rejDisc) {
+          var re = state.enquiries.find(function (x) { return x.id === rejDisc.getAttribute('data-reject-enq-disc'); });
+          if (re) {
+            var reqPct = re.discountPct;
+            var prevDisc = (typeof re.lastApprovedDiscountPct === 'number') ? re.lastApprovedDiscountPct : 0;
+            showConfirm(
+              'Reject Discount',
+              'Reject ' + reqPct + '% discount request for ' + re.customerName + ' and revert to ' + prevDisc + '%?',
+              'Yes, Reject',
+              function () {
+                re.discountPct = prevDisc;
+                re.discountStatus = prevDisc > 0 ? 'APPROVED' : 'REJECTED';
+                re.estimatedAmount = Math.round(re.grossAmount * (1 - prevDisc / 100));
+                logAudit('DISCOUNT', re.id, re.customerName + ' — Req ' + reqPct + '%', 'REJECTED', u.name, 'Reverted to ' + prevDisc + '%');
+                saveState(); renderDashboard();
+                showToast('Discount rejected; reverted to previous approved discount (' + prevDisc + '%).');
+              }
+            );
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnAddEnqItemRow')) {
+          var box = byId('enqItemRows');
+          if (box) {
+            box.insertAdjacentHTML('beforeend',
+              '<div class="enq-item-row grid grid-cols-12 gap-2 items-center">' +
+                '<input name="itemName[]" required placeholder="Type Product / Accessory Name *" class="col-span-5 px-2.5 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-white" />' +
+                '<input type="number" name="itemQty[]" min="1" value="1" placeholder="Qty" class="col-span-2 px-2 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-white" />' +
+                '<input type="text" inputmode="numeric" data-comma-amount="1" name="itemPrice[]" value="" placeholder="Price ₹" class="col-span-3 px-2 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                '<label class="col-span-2 flex items-center gap-1 text-[10px] text-amber-300 font-bold cursor-pointer"><input type="checkbox" name="itemIsNew[]" class="accent-amber-500" /> New</label>' +
+              '</div>'
+            );
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnOpenNewEnquiry')) {
+          var brandOpts = Object.keys(INDIAN_VEHICLES).map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+          openModal(
+            '<div class="space-y-4">' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ New Customer Enquiry</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<form id="formNewEnquiry" class="space-y-3 text-xs">' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<input name="customerName" required placeholder="Customer Name *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="\\d{10}" required placeholder="10-Digit Mobile Number *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="regNo" required placeholder="Reg Plate (TN 54 AC 9999) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-cyan-300 font-mono-code uppercase" />' +
+                  '<select id="enqCarBrand" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white">' + brandOpts + '</select>' +
+                  '<select id="enqCarModel" name="vehicleModel" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"></select>' +
+                  '<select id="enqCarVariant" name="vehicleVariant" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-amber-300"></select>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<div class="flex items-center justify-between"><span class="text-slate-300 font-bold">Products / Accessories *</span><button type="button" id="btnAddEnqItemRow" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">+ Add Item Row</button></div>' +
+                  '<div id="enqItemRows" class="space-y-2">' +
+                    '<div class="enq-item-row grid grid-cols-12 gap-2 items-center">' +
+                      '<input name="itemName[]" required placeholder="Type Product / Accessory Name *" class="col-span-5 px-2.5 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-white" />' +
+                      '<input type="number" name="itemQty[]" min="1" value="1" placeholder="Qty" class="col-span-2 px-2 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-white" />' +
+                      '<input type="text" inputmode="numeric" data-comma-amount="1" name="itemPrice[]" value="" placeholder="Price ₹" class="col-span-3 px-2 py-2 rounded-lg bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                      '<label class="col-span-2 flex items-center gap-1 text-[10px] text-amber-300 font-bold cursor-pointer"><input type="checkbox" name="itemIsNew[]" class="accent-amber-500" /> New</label>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div><label class="block text-slate-400 mb-1">Discount (%)</label><input type="number" name="discountPct" min="0" max="100" step="0.5" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div>' +
+                  '<div><label class="block text-amber-300 font-bold mb-1">Next Follow-Up Date *</label><input type="date" name="nextFollowUpDate" min="' + getLocalDateStr() + '" value="' + getLocalDateStr() + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-white font-mono-code" /></div>' +
+                '</div>' +
+                '<label class="flex items-center gap-2 text-cyan-300 font-bold cursor-pointer"><input type="checkbox" name="gstRequested" class="accent-cyan-500" /> Customer Requests GST Invoice (+18%)</label>' +
+                '<div class="flex justify-end gap-2 pt-2 border-t border-white/10"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Save Enquiry</button></div>' +
+              '</form>' +
+            '</div>'
+          );
+          var eBrand = byId('enqCarBrand');
+          if (eBrand) {
+            var fillEnqModels = function () {
+              var models = INDIAN_VEHICLES[eBrand.value] || [];
+              byId('enqCarModel').innerHTML = models.map(function (m) { return '<option value="' + esc(eBrand.value + ' ' + m) + '">' + esc(m) + '</option>'; }).join('');
+              var variants = CAR_VARIANTS[eBrand.value] || ['Base', 'Mid', 'Top'];
+              byId('enqCarVariant').innerHTML = variants.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+            };
+            eBrand.addEventListener('change', fillEnqModels);
+            fillEnqModels();
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnOpenExistingEnquiry')) {
+          var custs = state.customers || [];
+          var buildCustOptions = function (list) {
+            return list.length ? list.map(function (c) {
+              var firstVeh = (c.vehicles && c.vehicles[0]) ? c.vehicles[0] : { regNo: '', vehicleModel: '' };
+              return '<button type="button" data-pick-existing-cust="' + esc(c.phone) + '" class="w-full text-left p-3 rounded-xl bg-[#0D0F12] border border-white/10 hover:border-cyan-400/50 text-xs flex justify-between items-center">' +
+                '<div><strong class="text-white">' + esc(c.customerName) + '</strong> <span class="text-cyan-300 font-mono-code ml-1">' + esc(c.phone) + '</span><div class="text-[11px] text-slate-400">' + esc(firstVeh.regNo) + ' ' + esc(firstVeh.vehicleModel) + '</div></div>' +
+                '<span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold">Select &rarr;</span>' +
+              '</button>';
+            }).join('') : '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No matching customer found for that phone number.</div>';
+          };
+          openModal(
+            '<div class="space-y-4">' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Existing Customer Enquiry</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<p class="text-xs text-slate-400">Search by 10-digit phone number (Primary Key) to find and select a returning customer.</p>' +
+              '<input id="existingCustPhoneSearch" type="tel" inputmode="numeric" maxlength="10" placeholder="Search 10-digit phone number..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0F12] border border-cyan-500/40 text-sm text-white font-mono-code focus:outline-none focus:border-cyan-400" />' +
+              '<div id="existingCustDropdown" class="space-y-2 max-h-56 overflow-y-auto">' +
+                (custs.length ? buildCustOptions(custs) : '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No returning customers saved yet. Customers are saved automatically when a Job Card is created.</div>') +
+              '</div>' +
+              '<div class="flex justify-end gap-2 pt-2 border-t border-white/10">' +
+                '<button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold text-xs">Cancel</button>' +
+                '<button type="button" id="btnOpenNewEnquiryFromExisting" class="px-4 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold text-xs">Open Blank Form</button>' +
+              '</div>' +
+            '</div>'
+          );
+          var searchEl = byId('existingCustPhoneSearch');
+          if (searchEl) {
+            searchEl.addEventListener('input', function () {
+              var clean = String(searchEl.value || '').replace(/\D/g, '').slice(0, 10);
+              searchEl.value = clean;
+              var filtered = clean ? custs.filter(function (c) { return String(c.phone || '').indexOf(clean) !== -1; }) : custs;
+              byId('existingCustDropdown').innerHTML = buildCustOptions(filtered);
+            });
+            searchEl.focus();
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnOpenNewEnquiryFromExisting')) {
+          var newBtn = byId('btnOpenNewEnquiry');
+          if (newBtn) newBtn.click();
+          return;
+        }
+
+        var pickCustBtn = e.target.closest('[data-pick-existing-cust]');
+        if (pickCustBtn) {
+          var pickedPhone = pickCustBtn.getAttribute('data-pick-existing-cust');
+          var pickedCust = (state.customers || []).find(function (c) { return c.phone === pickedPhone; });
+          var newBtn2 = byId('btnOpenNewEnquiry');
+          if (newBtn2) newBtn2.click();
+          if (pickedCust) {
+            var enqForm = byId('formNewEnquiry');
+            if (enqForm) {
+              var nameEl = enqForm.querySelector('input[name="customerName"]');
+              var phoneEl = enqForm.querySelector('input[name="phone"]');
+              var regEl = enqForm.querySelector('input[name="regNo"]');
+              if (nameEl) nameEl.value = pickedCust.customerName || '';
+              if (phoneEl) phoneEl.value = pickedCust.phone || '';
+              var firstVeh = (pickedCust.vehicles && pickedCust.vehicles[0]) ? pickedCust.vehicles[0] : null;
+              if (regEl && firstVeh && firstVeh.regNo) regEl.value = firstVeh.regNo;
+            }
+            showToast('Loaded existing customer: ' + pickedCust.customerName);
+          }
+          return;
+        }
+
+        var stepBtn = e.target.closest('[data-set-enq-step]');
+        if (stepBtn) {
+          var se = state.enquiries.find(function (x) { return x.id === stepBtn.getAttribute('data-set-enq-step'); });
+          var num = Number(stepBtn.getAttribute('data-step-num'));
+          if (se) {
+            if (num <= 3 && u.role !== 'SALES') { showToast('Steps 1–3 can only be updated by the Sales Executive.'); return; }
+            if (num === 4 && u.role !== 'SALES' && u.role !== 'MD' && u.role !== 'MANAGER') { showToast('Stage 4 (Hold / Concern) is for Sales, MD, or Manager.'); return; }
+            if (num === 5) {
+              if (u.role !== 'SALES') { showToast('Only Sales Executives can proceed to Job Card.'); return; }
+              if (se.discountStatus === 'PENDING_MADHAN' || se.discountStatus === 'PENDING_MD') { showToast('Discount approval pending. Cannot move to Job Card.'); return; }
+              showVehicleCheckInModal(se.id); return;
+            }
+            se.step = num; saveState(); renderFunnel();
+          }
+          return;
+        }
+
+        var niBtn = e.target.closest('[data-open-not-interested]');
+        if (niBtn) {
+          var nid = niBtn.getAttribute('data-open-not-interested');
+          openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Customer Not Interested / Rejected (' + esc(nid) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formNotInterested" data-enq-id="' + esc(nid) + '" class="space-y-3 text-xs"><textarea name="reason" rows="3" required placeholder="Reason for rejection..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"></textarea><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-rose-500 text-white font-extrabold">Submit to MD for Investigation</button></div></form></div>');
+          return;
+        }
+
+        var fuBtn = e.target.closest('[data-open-followup]');
+        if (fuBtn) {
+          var fid = fuBtn.getAttribute('data-open-followup');
+          var fe = state.enquiries.find(function (x) { return x.id === fid; });
+          if (fe) openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Follow-Up / Request Discount (' + esc(fid) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formFollowUp" data-enq-id="' + esc(fid) + '" class="space-y-3 text-xs"><div><label class="block text-slate-400 mb-1">Requested Discount (%)</label><input type="number" name="discountPct" min="0" max="100" step="0.5" value="' + (fe.discountPct > 0 ? fe.discountPct : '') + '" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /></div><div><label class="block text-amber-300 font-bold mb-1">Next Follow-Up Date *</label><input type="date" name="nextFollowUpDate" min="' + getLocalDateStr() + '" value="' + esc(fe.nextFollowUpDate || getLocalDateStr()) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-white font-mono-code" /></div><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold">Update Quote &amp; Schedule</button></div></form></div>');
+          return;
+        }
+
+        var s5Btn = e.target.closest('[data-step5-checkin]');
+        if (s5Btn) {
+          if (u.role !== 'SALES') { showToast('Only Sales Executives can proceed to Job Card.'); return; }
+          var s5e = state.enquiries.find(function (x) { return x.id === s5Btn.getAttribute('data-step5-checkin'); });
+          if (s5e && (s5e.discountStatus === 'PENDING_MADHAN' || s5e.discountStatus === 'PENDING_MD')) { showToast('Discount approval pending. Cannot proceed to Step 5.'); return; }
+          showVehicleCheckInModal(s5Btn.getAttribute('data-step5-checkin'));
+          return;
+        }
+
+        if (e.target.closest('#btnAutoCaptureDemo5')) {
+          window._ciPhotos = { front: 'OK', rear: 'OK', left: 'OK', right: 'OK', interior: 'OK' };
+          ['front', 'rear', 'left', 'right', 'interior'].forEach(function (a) {
+            var el = byId('tile-' + a);
+            if (el) el.className = 'p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-bold';
+          });
+          showToast('All 5 inspection photos captured!');
+          return;
+        }
+
+        var snapBtn = e.target.closest('[data-snap-angle]');
+        if (snapBtn) {
+          var ang = snapBtn.getAttribute('data-snap-angle');
+          window._ciPhotos = window._ciPhotos || {};
+          window._ciPhotos[ang] = 'OK';
+          snapBtn.className = 'p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-bold';
+          showToast('Captured ' + ang.toUpperCase() + ' photo.');
+          return;
+        }
+
+        var missBtn = e.target.closest('[data-toggle-task-missing]');
+        if (missBtn) {
+          var isMohanAct = u.id === 'STF_MOHAN' || u.role === 'ELECTRICAL';
+          var isDineshAct = u.id === 'STF_DINESH' || u.role === 'STOCK_SUPERVISOR';
+          var mj = state.jobCards.find(function (j) { return j.id === missBtn.getAttribute('data-toggle-task-missing'); });
+          var mIdx = Number(missBtn.getAttribute('data-task-idx'));
+          if (mj && mj.tasks[mIdx]) {
+            if (!mj.tasks[mIdx].missingStock) {
+              if (!isMohanAct) { showToast('Only Mohan (Electrical) can flag missing parts.'); return; }
+              mj.tasks[mIdx].missingStock = true;
+              mj.tasks[mIdx].done = false;
+              state.purchaseRequests = state.purchaseRequests || [];
+              var existsPo = state.purchaseRequests.some(function (pr) {
+                return pr.jobId === mj.id && pr.name === mj.tasks[mIdx].label && (pr.status === 'PENDING_MD_PURCHASE' || pr.status === 'ORDERED');
+              });
+              if (!existsPo) {
+                state.purchaseRequests.unshift({
+                  id: 'PO-MISS-' + Date.now(),
+                  jobId: mj.id,
+                  customerName: mj.customerName,
+                  regNo: mj.regNo,
+                  name: mj.tasks[mIdx].label,
+                  qty: 1,
+                  price: 0,
+                  requestedBy: u.name + ' (Missing Flag)',
+                  status: 'PENDING_MD_PURCHASE'
+                });
+              }
+              saveState(); renderJobCards(); updateNavBadges();
+              showToast('Missing stock alert sent to Swathi (MD) & Dinesh (Stock Supervisor)!');
+            } else {
+              if (!isDineshAct) { showToast('Only Dinesh (Stock Supervisor) can clear missing flags once arrived.'); return; }
+              var poCheck = (state.purchaseRequests || []).find(function (pr) {
+                return pr.jobId === mj.id && (pr.name === mj.tasks[mIdx].label || String(mj.tasks[mIdx].label || '').indexOf(pr.name) !== -1 || String(pr.name || '').indexOf(mj.tasks[mIdx].label) !== -1) && (pr.status === 'PENDING_MD_PURCHASE' || pr.status === 'ORDERED');
+              });
+              if (!poCheck || poCheck.status !== 'ORDERED') {
+                showToast('Cannot clear flag yet — waiting for Swathi (MD) to mark this item Ordered.');
+                return;
+              }
+              showConfirm(
+                'Confirm Clear Missing Flag',
+                'Confirm that "' + mj.tasks[mIdx].label + '" has arrived in store and you want to clear the missing flag for ' + mj.id + '?',
+                'Yes, Clear Flag',
+                function () {
+                  mj.tasks[mIdx].missingStock = false;
+                  poCheck.status = 'RECEIVED';
+                  logAudit('PURCHASE_ORDER', mj.id, poCheck.qty + 'x ' + poCheck.name, 'RECEIVED', u.name, 'Missing flag cleared in store by Dinesh');
+                  saveState(); renderJobCards(); updateNavBadges();
+                  showToast('Missing flag cleared by Dinesh! Mohan can now mark the item complete.');
+                }
+              );
+            }
+          }
+          return;
+        }
+
+        var addJobItemBtn = e.target.closest('[data-job-add-item]');
+        if (addJobItemBtn) {
+          var ajId = addJobItemBtn.getAttribute('data-job-add-item');
+          openModal(
+            '<div class="space-y-4">' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Add Item / Spare Part (' + esc(ajId) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<form id="formAddJobItem" data-job-id="' + esc(ajId) + '" class="space-y-3 text-xs">' +
+                '<input name="itemName" required placeholder="Type Product / Spare Part Name *" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                '<div class="grid grid-cols-2 gap-3">' +
+                  '<input type="number" name="qty" min="1" value="1" required placeholder="Qty *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input type="text" inputmode="numeric" data-comma-amount="1" name="price" value="" required placeholder="Unit Price (₹) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                '</div>' +
+                '<label class="flex items-center gap-2 text-amber-300 font-bold cursor-pointer"><input type="checkbox" name="isNewItem" class="accent-amber-500" /> New Item &mdash; Send to MD Purchase List</label>' +
+                '<div class="flex justify-end gap-2 pt-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold">Add to Job Card</button></div>' +
+              '</form>' +
+            '</div>'
+          );
+          return;
+        }
+
+        var repBtn = e.target.closest('[data-replace-rejected-item]');
+        if (repBtn) {
+          var rjId = repBtn.getAttribute('data-replace-rejected-item');
+          var rIdx = Number(repBtn.getAttribute('data-task-idx'));
+          var rJob = state.jobCards.find(function (j) { return j.id === rjId; });
+          var rTask = (rJob && rJob.tasks) ? rJob.tasks[rIdx] : null;
+          if (rJob && rTask) {
+            openModal(
+              '<div class="space-y-4">' +
+                '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">Add Alternative Item (' + esc(rjId) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+                '<p class="text-xs text-rose-300">Replacing MD-rejected item: <strong>' + esc(rTask.label) + '</strong></p>' +
+                '<form id="formReplaceRejectedItem" data-job-id="' + esc(rjId) + '" data-task-idx="' + rIdx + '" class="space-y-3 text-xs">' +
+                  '<input name="itemName" required placeholder="Alternative Product / Spare Part Name *" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-cyan-500/40 text-white" />' +
+                  '<div class="grid grid-cols-2 gap-3">' +
+                    '<input type="number" name="qty" min="1" value="1" required placeholder="Qty *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                    '<input type="text" inputmode="numeric" data-comma-amount="1" name="price" value="" required placeholder="Unit Price (₹) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                  '</div>' +
+                  '<div class="flex justify-end gap-2 pt-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold">Replace &amp; Unlock Task</button></div>' +
+                '</form>' +
+              '</div>'
+            );
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnDirectVehicleCheckIn')) {
+          if (u.role !== 'SALES') { showToast('Only Sales Executives can create Job Cards.'); return; }
+          showVehicleCheckInModal(null);
+          return;
+        }
+
+        var saveNotesBtn = e.target.closest('[data-save-job-notes]');
+        if (saveNotesBtn) {
+          if (u.id !== 'STF_MOHAN' && u.role !== 'ELECTRICAL') { showToast('Only Mohan (Electrical) can edit extra fittings notes.'); return; }
+          var njId = saveNotesBtn.getAttribute('data-save-job-notes');
+          var nj = state.jobCards.find(function (j) { return j.id === njId; });
+          var ta = document.querySelector('[data-job-notes-input="' + njId + '"]');
+          if (nj && ta) {
+            nj.mohanNotes = String(ta.value || '').trim();
+            saveState(); renderJobCards();
+            showToast('Extra fittings description saved for ' + njId);
+          }
+          return;
+        }
+
+        var waBtn = e.target.closest('[data-job-whatsapp]');
+        if (waBtn) {
+          var wj = state.jobCards.find(function (j) { return j.id === waBtn.getAttribute('data-job-whatsapp'); });
+          if (wj) shareJobCardWhatsAppJpg(wj, Boolean(wj.sasiQcApproved));
+          return;
+        }
+
+        var sendQcBtn = e.target.closest('[data-send-to-qc]');
+        if (sendQcBtn) {
+          if (u.id !== 'STF_MOHAN' && u.role !== 'ELECTRICAL') { showToast('Only Mohan (Electrical Lead) can send completed jobs to Sasi for QC.'); return; }
+          var sj = state.jobCards.find(function (j) { return j.id === sendQcBtn.getAttribute('data-send-to-qc'); });
+          if (sj) {
+            var sTasks = sj.tasks || [];
+            if (!sTasks.length || sTasks.some(function (t) { return !t.done || t.missingStock; })) {
+              showToast('Complete all tasks and clear any Missing Flag before sending to Sasi for QC.');
+              return;
+            }
+            sj.sentToQc = true;
+            sj.status = 'PENDING_QC';
+            sj.reworkReason = '';
+            saveState(); renderJobCards(); updateNavBadges();
+            showToast('Sent ' + sj.id + ' to Sasi (QC Head) dashboard!');
+          }
+          return;
+        }
+
+        var salesQcBtn = e.target.closest('[data-sales-qc-approve]');
+        if (salesQcBtn) {
+          var sqj = state.jobCards.find(function (j) { return j.id === salesQcBtn.getAttribute('data-sales-qc-approve'); });
+          if (sqj) {
+            if (u.role !== 'SALES' || sqj.ownerStaffId !== u.id) { showToast('Only the assigned Sales Executive can complete Step 2 QC.'); return; }
+            if (!sqj.sasiQcApproved) { showToast('Step 1 QC by Sasi must be completed first.'); return; }
+            showConfirm(
+              'Confirm Step 2 Sales QC',
+              'Approve final Sales QC for ' + sqj.id + ' (' + sqj.customerName + '), route to Billing, and open the WhatsApp collection text message?',
+              'Approve & Send WhatsApp',
+              function () {
+                sqj.qcApproved = true;
+                sqj.status = 'QC_READY';
+                var sub = sqj.estimatedAmount || 0;
+                var gstAmt = sqj.gstRequested ? Math.round(sub * 0.18) : 0;
+                var grandTotal = sub + gstAmt;
+                var advPaid = Math.min(grandTotal, Number(sqj.advanceAmount) || 0);
+                state.bills.unshift({
+                  id: (sqj.gstRequested ? 'BBC-GST-26-' : 'BBC-NG-26-') + String(200 + state.bills.length),
+                  jobId: sqj.id, customerName: sqj.customerName, phone: sqj.phone, regNo: sqj.regNo, vehicleModel: sqj.vehicleModel,
+                  billType: sqj.gstRequested ? 'GST' : 'NON_GST',
+                  workSummary: (sqj.lineItems || []).map(function (li) { return li.qty + 'x ' + li.name; }).join(', '),
+                  subtotal: sub, gstAmount: gstAmt, grandTotal: grandTotal, paidAmount: advPaid,
+                  gatePassStatus: advPaid >= grandTotal && grandTotal > 0 ? 'CLEARED' : 'LOCKED',
+                  creditApprovalStatus: 'NONE', overrideReason: ''
+                });
+                saveState(); renderJobCards(); updateNavBadges();
+                shareJobCardWhatsAppJpg(sqj, true);
+                showToast('Step 2 Sales QC approved! Routed to Gomathi Billing & WhatsApp opened.');
+              }
+            );
+          }
+          return;
+        }
+
+        var disPo = e.target.closest('[data-md-dismiss-po]');
+        if (disPo && u.role === 'MD') {
+          var dpo = (state.purchaseRequests || []).find(function (x) { return x.id === disPo.getAttribute('data-md-dismiss-po'); });
+          if (dpo) {
+            showConfirm(
+              'Dismiss Purchase Request',
+              'Are you sure you want to reject/dismiss the purchase request for ' + dpo.qty + 'x ' + dpo.name + '?',
+              'Yes, Dismiss',
+              function () {
+                dpo.status = 'DISMISSED';
+                var pJob = state.jobCards.find(function (j) { return j.id === dpo.jobId; });
+                if (pJob && pJob.tasks) {
+                  pJob.tasks.forEach(function (t) {
+                    if (t.missingStock && (t.label === dpo.name || String(t.label || '').indexOf(dpo.name) !== -1 || String(dpo.name || '').indexOf(t.label) !== -1)) {
+                      t.missingStock = false;
+                      t.poRejected = true;
+                    }
+                  });
+                }
+                logAudit('PURCHASE_ORDER', dpo.jobId, dpo.qty + 'x ' + dpo.name, 'DISMISSED', u.name, 'Rejected by MD — awaiting alternative item');
+                saveState(); renderDashboard(); updateNavBadges(); showToast('Purchase request rejected. Alternative item can now be added on Job Card.');
+              }
+            );
+          }
+          return;
+        }
+
+        var markOrdPo = e.target.closest('[data-md-mark-ordered]');
+        if (markOrdPo && u.role === 'MD') {
+          var mpo = (state.purchaseRequests || []).find(function (x) { return x.id === markOrdPo.getAttribute('data-md-mark-ordered'); });
+          if (mpo) {
+            showConfirm(
+              'Mark Item Ordered',
+              'Confirm that ' + mpo.qty + 'x ' + mpo.name + ' for ' + mpo.jobId + ' has been ordered? Dinesh will be able to clear the flag on arrival.',
+              'Yes, Mark Ordered',
+              function () {
+                mpo.status = 'ORDERED';
+                logAudit('PURCHASE_ORDER', mpo.jobId, mpo.qty + 'x ' + mpo.name, 'ORDERED', u.name, 'Ordered by MD');
+                saveState(); renderDashboard(); renderJobCards(); updateNavBadges();
+                showToast('Marked ' + mpo.name + ' as ORDERED!');
+              }
+            );
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnOpenCreateUser')) {
+          if (u.role !== 'MD') { showToast('Only Swathi (MD) can create new users.'); return; }
+          openModal(
+            '<div class="space-y-4">' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Create New User (MD Only)</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<form id="formCreateUser" class="space-y-3 text-xs">' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<input name="name" required placeholder="Full Name *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="username" required placeholder="Login Username *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="\\d{10}" required placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<select name="role" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"><option value="SALES">Sales Executive</option><option value="ELECTRICAL">Floor &amp; Electrical Lead</option><option value="QC_HEAD">QC Head</option><option value="STOCK_SUPERVISOR">Stock Supervisor</option><option value="ACCOUNTS">Billing &amp; Accounts</option><option value="MANAGER">Workshop Manager</option></select>' +
+                  '<input name="password" type="password" value="bbc123" placeholder="Password (default bbc123)" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<input name="pin" type="password" maxlength="4" pattern="\\d{4}" placeholder="4-Digit PIN" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-amber-300 font-mono-code" />' +
+                '</div>' +
+                '<input type="text" inputmode="numeric" data-comma-amount="1" name="monthlySalary" placeholder="Monthly Base Salary (₹)" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                '<div class="flex justify-end gap-2 pt-2 border-t border-white/10"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Create User</button></div>' +
+              '</form>' +
+            '</div>'
+          );
+          return;
+        }
+
+        var qcBtn = e.target.closest('[data-open-qc]');
+        if (qcBtn) {
+          if (u.id !== 'STF_SASI' && u.role !== 'QC_HEAD') { showToast('Only Sasi (QC Head) can verify QC.'); return; }
+          var qj = state.jobCards.find(function (j) { return j.id === qcBtn.getAttribute('data-open-qc'); });
+          if (qj) openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">QC Sign-Off &amp; KMs Out (' + esc(qj.id) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formQcSignOff" data-job-id="' + esc(qj.id) + '" class="space-y-3 text-xs"><div class="grid grid-cols-2 gap-3"><div><label class="block text-slate-400 mb-1">KMs Out *</label><input type="number" name="kmsOut" min="' + qj.vehicleCheckIn.kmsIn + '" value="' + (qj.vehicleCheckIn.kmsIn + 4) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /></div><div><label class="block text-slate-400 mb-1">Exit Time *</label><input type="datetime-local" name="outTime" value="' + getLocalDateTimeNow() + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white font-mono-code" /></div></div><div><label class="block text-slate-400 mb-1">Rework Instructions (Required only if Rejecting QC)</label><textarea id="qcReworkInput" rows="2" placeholder="Describe work to be redone by Mohan..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"></textarea></div><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="button" data-reject-qc="' + esc(qj.id) + '" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject QC (Send Back to Mohan)</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#0D0F12] font-extrabold">QC Completed &amp; Route to Sales QC</button></div></form></div>');
+          return;
+        }
+
+        var rejQc = e.target.closest('[data-reject-qc]');
+        if (rejQc) {
+          e.preventDefault();
+          e.stopPropagation();
+          var rj = state.jobCards.find(function (j) { return j.id === rejQc.getAttribute('data-reject-qc'); });
+          var rReason = byId('qcReworkInput') ? String(byId('qcReworkInput').value || '').trim() : '';
+          if (rj) {
+            showConfirm(
+              'Confirm QC Rejection',
+              'Send ' + rj.id + ' back to Mohan for rework with comment: "' + (rReason || 'Please inspect and redo reported items.') + '"?',
+              'Yes, Send to Rework',
+              function () {
+                rj.qcApproved = false;
+                rj.status = 'REWORK_REQUIRED';
+                rj.sentToQc = false;
+                rj.reworkReason = rReason || 'Please inspect and redo reported items.';
+                saveState(); renderJobCards(); updateNavBadges();
+                showToast('QC rejected; returned to Mohan dashboard with rework details.');
+              }
+            );
+          }
+          return;
+        }
+
+        var mdAppRej = e.target.closest('[data-md-approve-reject]');
+        if (mdAppRej && u.role === 'MD') {
+          var rEnq = state.enquiries.find(function (x) { return x.id === mdAppRej.getAttribute('data-md-approve-reject'); });
+          if (rEnq) {
+            showConfirm(
+              'Approve Lead Closure',
+              'Approve rejection and permanently archive lead ' + rEnq.id + ' (' + rEnq.customerName + ')?',
+              'Yes, Close Lead',
+              function () {
+                rEnq.rejectionStatus = 'APPROVED_ARCHIVED';
+                logAudit('LEAD_REJECTION', rEnq.id, rEnq.customerName + ' (' + rEnq.vehicleModel + ')', 'APPROVED_CLOSED', u.name, rEnq.rejectionReason || '');
+                saveState(); renderDashboard(); renderFunnel(); showToast('Rejection approved & lead archived.');
+              }
+            );
+          }
+          return;
+        }
+
+        var mdDenyRej = e.target.closest('[data-md-deny-reject]');
+        if (mdDenyRej && u.role === 'MD') {
+          var dEnq = state.enquiries.find(function (x) { return x.id === mdDenyRej.getAttribute('data-md-deny-reject'); });
+          if (dEnq) {
+            showConfirm(
+              'Return Lead to Sales',
+              'Deny rejection and return lead ' + dEnq.id + ' (' + dEnq.customerName + ') back to Sales?',
+              'Yes, Return',
+              function () {
+                dEnq.rejectionStatus = 'NONE'; dEnq.rejectionReason = '';
+                logAudit('LEAD_REJECTION', dEnq.id, dEnq.customerName + ' (' + dEnq.vehicleModel + ')', 'DENIED_RETURNED', u.name, 'Returned to Sales');
+                saveState(); renderDashboard(); renderFunnel(); showToast('Lead returned to Sales.');
+              }
+            );
+          }
+          return;
+        }
+
+        var reqCred = e.target.closest('[data-req-md-credit]');
+        if (reqCred) {
+          var rb = state.bills.find(function (x) { return x.id === reqCred.getAttribute('data-req-md-credit'); });
+          if (rb) { rb.creditApprovalStatus = 'PENDING_MD'; saveState(); renderBilling(); showToast('Approval request sent to Swathi (MD).'); }
+          return;
+        }
+
+        var mdAppCred = e.target.closest('[data-md-approve-credit]');
+        if (mdAppCred && u.role === 'MD') {
+          var ab = state.bills.find(function (x) { return x.id === mdAppCred.getAttribute('data-md-approve-credit'); });
+          if (ab) {
+            showConfirm(
+              'Approve Credit Override',
+              'Release Gate-Pass for ' + ab.id + ' (' + ab.customerName + ') with pending balance ' + formatINR(Math.max(0, ab.grandTotal - ab.paidAmount)) + '?',
+              'Yes, Approve & Release',
+              function () {
+                ab.creditApprovalStatus = 'APPROVED'; ab.gatePassStatus = 'CREDIT_OVERRIDE';
+                logAudit('CREDIT_OVERRIDE', ab.id, ab.customerName + ' — Pending ' + formatINR(Math.max(0, ab.grandTotal - ab.paidAmount)), 'APPROVED_RELEASED', u.name, 'Total: ' + formatINR(ab.grandTotal));
+                saveState(); renderDashboard(); renderBilling(); showToast('Credit override approved & Gate-Pass released!');
+              }
+            );
+          }
+          return;
+        }
+
+        var mdRejCred = e.target.closest('[data-md-reject-credit]');
+        if (mdRejCred && u.role === 'MD') {
+          var xb = state.bills.find(function (x) { return x.id === mdRejCred.getAttribute('data-md-reject-credit'); });
+          if (xb) {
+            showConfirm(
+              'Reject Credit Override',
+              'Reject credit release for ' + xb.id + ' (' + xb.customerName + ') and keep Gate-Pass LOCKED?',
+              'Yes, Reject',
+              function () {
+                xb.creditApprovalStatus = 'REJECTED'; xb.gatePassStatus = 'LOCKED';
+                logAudit('CREDIT_OVERRIDE', xb.id, xb.customerName + ' — Pending ' + formatINR(Math.max(0, xb.grandTotal - xb.paidAmount)), 'REJECTED_LOCKED', u.name, '');
+                saveState(); renderDashboard(); renderBilling(); showToast('Credit rejected; Gate-Pass stays LOCKED.');
+              }
+            );
+          }
+          return;
+        }
+
+        var toggleStaffBtn = e.target.closest('[data-toggle-staff-active]');
+        if (toggleStaffBtn && u.role === 'MD') {
+          var tSid = toggleStaffBtn.getAttribute('data-toggle-staff-active');
+          var tStaff = state.staff.find(function (s) { return s.id === tSid; });
+          if (tStaff && tStaff.role !== 'MD') {
+            var nextActive = !tStaff.isActive;
+            showConfirm(
+              nextActive ? 'Reactivate Employee' : 'Soft Deactivate Employee',
+              (nextActive ? 'Reactivate ' : 'Soft deactivate ') + tStaff.name + ' (' + tStaff.roleLabel + ')? ' + (nextActive ? 'They will regain login and attendance access.' : 'They will be blocked from logging in and marking attendance.'),
+              nextActive ? 'Yes, Reactivate' : 'Yes, Deactivate',
+              function () {
+                tStaff.isActive = nextActive;
+                saveState(); renderAttendance();
+                showToast(tStaff.name + ' has been ' + (tStaff.isActive ? 'reactivated.' : 'soft-deactivated.'));
+              }
+            );
+          }
+          return;
+        }
+
+        var payBtn = e.target.closest('[data-open-collect-pay]');
+        if (payBtn) {
+          var pb = state.bills.find(function (x) { return x.id === payBtn.getAttribute('data-open-collect-pay'); });
+          var bal = pb ? Math.max(0, pb.grandTotal - pb.paidAmount) : 0;
+          if (pb) openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Collect Payment (' + esc(pb.id) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formCollectPay" data-bill-id="' + esc(pb.id) + '" class="space-y-3 text-xs"><div><label class="block text-slate-400 mb-1">Amount (Balance: ' + formatINR(bal) + ')</label><input type="text" inputmode="numeric" data-comma-amount="1" name="amount" value="' + formatIndianInput(bal) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /></div><select name="paymentMode" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"><option>Cash Counter</option><option>UPI / GPay / PhonePe</option><option>Card Swipe (POS)</option><option>Bank Transfer / NEFT</option><option>Cheque</option></select><input name="referenceNo" placeholder="UTR / POS Slip / Cheque Ref No." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /><input name="remarks" placeholder="Audit Remarks" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" /><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#0D0F12] font-extrabold">Save Receipt</button></div></form></div>');
+          return;
+        }
+
+        var invRef = e.target.closest('[data-view-invoice-ref]');
+        if (invRef) {
+          var invId = invRef.getAttribute('data-view-invoice-ref');
+          var ib = state.bills.find(function (x) { return x.id === invId; });
+          var txns = state.cashLedger.filter(function (c) { return c.billId === invId; });
+          openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Invoice Dossier: ' + esc(invId) + '</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div>' +
+            (ib ? '<div class="text-xs text-slate-300 space-y-1"><div>Customer: <strong class="text-white">' + esc(ib.customerName) + '</strong> (' + esc(ib.phone || '-') + ')</div><div>Vehicle: <strong class="text-cyan-300">' + esc(ib.regNo || '-') + '</strong> &bull; ' + esc(ib.vehicleModel || '-') + '</div><div>Work Done: ' + esc(ib.workSummary || '-') + '</div></div>' : '') +
+            '<div class="space-y-1.5 text-xs">' + txns.map(function (t) { return '<div class="p-2 rounded-lg bg-[#0D0F12] flex justify-between"><span>' + esc(t.timestamp) + ' &bull; ' + esc(t.paymentMode) + '</span><strong class="text-emerald-400">' + formatINR(t.amount) + '</strong></div>'; }).join('') + '</div></div>');
+          return;
+        }
+
+        var yaBtn = e.target.closest('[data-yard-audit]');
+        if (yaBtn) {
+          var ySku = yaBtn.getAttribute('data-yard-audit');
+          var yi = state.items.find(function (i) { return i.sku === ySku; });
+          if (yi) openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Yard Audit (' + esc(ySku) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formYardAudit" data-sku="' + esc(ySku) + '" class="space-y-3 text-xs"><input type="number" name="qty" min="0" value="' + yi.qty + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white font-mono-code" /><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#0D0F12] font-extrabold">Update Stock</button></div></form></div>');
+          return;
+        }
+
+        var esBtn = e.target.closest('[data-edit-salary]');
+        if (esBtn && u.role === 'MD') {
+          var esId = esBtn.getAttribute('data-edit-salary');
+          var esStaff = state.staff.find(function (s) { return s.id === esId; });
+          if (esStaff) {
+            openModal('<div class="space-y-4"><div class="flex justify-between"><h3 class="text-base font-black text-white">Edit Base Salary (' + esc(esStaff.name) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400">&#10005;</button></div><form id="formEditBaseSalary" data-staff-id="' + esc(esId) + '" class="space-y-3 text-xs"><input type="text" inputmode="numeric" data-comma-amount="1" name="monthlySalary" value="' + formatIndianInput(esStaff.monthlySalary || 0) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /><div class="flex justify-end gap-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#0D0F12] font-extrabold">Save Salary</button></div></form></div>');
+          }
+          return;
+        }
+
+        if (e.target.closest('#btnExportAuditCsv')) {
+          var alList = state.auditLogs || [];
+          var aRows = ['Audit ID,Date & Time,Category,Ref ID,Summary,Action,Actor,Details'];
+          alList.forEach(function (al) {
+            aRows.push('"' + al.id + '","' + al.timestamp + '","' + al.category + '","' + al.refId + '","' + String(al.summary || '').replace(/"/g, '""') + '","' + al.action + '","' + al.actor + '","' + String(al.details || '').replace(/"/g, '""') + '"');
+          });
+          var aBlob = new Blob([aRows.join('\n')], { type: 'text/csv' });
+          var aa = document.createElement('a');
+          aa.href = URL.createObjectURL(aBlob);
+          aa.download = 'BBC_MonthEnd_Approvals_Orders_Audit_' + getLocalDateStr() + '.csv';
+          aa.click();
+          showToast('Exported Approvals & Orders Audit CSV.');
+          return;
+        }
+
+        if (e.target.closest('#btnExportCustomersCsv') && u.role === 'MD') {
+          var cList = state.customers || [];
+          var cRows = ['Phone (PK),Customer Name,Vehicles,Total Visits,Total Estimated Value,First Visit,Last Visit'];
+          cList.forEach(function (c) {
+            var vehs = (c.vehicles || []).map(function (v) { return v.regNo + ' ' + v.vehicleModel; }).join(' | ');
+            var totalEst = (c.history || []).reduce(function (s, h) { return s + (Number(h.estimatedAmount) || 0); }, 0);
+            cRows.push('"' + c.phone + '","' + (c.customerName || '').replace(/"/g, '""') + '","' + vehs.replace(/"/g, '""') + '",' + ((c.history || []).length) + ',' + totalEst + ',' + (c.firstVisit || '') + ',' + (c.lastVisit || ''));
+          });
+          var cBlob = new Blob([cRows.join('\n')], { type: 'text/csv' });
+          var ca = document.createElement('a');
+          ca.href = URL.createObjectURL(cBlob);
+          ca.download = 'BBC_Permanent_Customers_' + getLocalDateStr() + '.csv';
+          ca.click();
+          showToast('Exported Permanent Customers CSV.');
+          return;
+        }
+
+        if (e.target.closest('#btnExportAttExcel')) {
+          var sStart = byId('salStartDate').value;
+          var sEnd = byId('salEndDate').value;
+          var rows = ['Employee,Role,Base Salary,Payable Days,Earned Salary'];
+          state.staff.forEach(function (s) {
+            var pr = state.attendance.filter(function (a) { return a.staffId === s.id && a.date >= sStart && a.date <= sEnd; });
+            var days = pr.reduce(function (sum, a) { return sum + (a.status === 'Present' ? 1 : (a.status === 'Half-Day' ? 0.5 : 0)); }, 0);
+            var earned = Math.round(((s.monthlySalary || 0) / 30) * days);
+            rows.push('"' + s.name + '","' + s.roleLabel + '",' + (s.monthlySalary || 0) + ',' + days + ',' + earned);
+          });
+          var blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'BBC_Attendance_Salary_' + sStart + '_to_' + sEnd + '.csv';
+          a.click();
+          showToast('Exported Attendance & Salary Excel (CSV).');
+        }
+      });
+
+      function tickEnquiryClocks() {
+        var now = Date.now();
+        document.querySelectorAll('[data-enq-clock]').forEach(function (el) {
+          var created = Number(el.getAttribute('data-enq-clock'));
+          if (!created) { el.textContent = '00d:00h:00m:00s'; return; }
+          var diffSec = Math.max(0, Math.floor((now - created) / 1000));
+          var d = Math.floor(diffSec / 86400);
+          var h = Math.floor((diffSec % 86400) / 3600);
+          var m = Math.floor((diffSec % 3600) / 60);
+          var s = diffSec % 60;
+          el.textContent = String(d).padStart(2, '0') + 'd:' + String(h).padStart(2, '0') + 'h:' + String(m).padStart(2, '0') + 'm:' + String(s).padStart(2, '0') + 's';
+        });
+      }
+      setInterval(tickEnquiryClocks, 1000);
+
+      function shareJobCardWhatsAppJpg(wj, isCollect) {
+        var phoneClean = String(wj.phone || '').replace(/\D/g, '');
+        if (phoneClean.length === 10) phoneClean = '91' + phoneClean;
+        var est = Number(wj.estimatedAmount) || 0;
+        var adv = Number(wj.advanceAmount) || 0;
+        var rem = Math.max(0, est - adv);
+        var tasks = wj.tasks || [];
+
+        var tasksList = tasks.map(function (t, i) {
+          return (i + 1) + '. ' + t.label + (t.done ? ' [DONE]' : (isCollect ? '' : ' [IN PROGRESS]'));
+        }).join('\n');
+
+        var header = isCollect
+          ? '*Big Boy Customs — Vehicle Ready for Collection!*'
+          : '*Big Boy Customs — Workshop Status Update*';
+
+        var footer = isCollect
+          ? '\n\nYour vehicle is ready. Please visit the workshop to collect it. Thank you!'
+          : '\n\nWe will notify you once your vehicle is ready for collection. Thank you!';
+
+        var msgText = header + '\n' +
+          'Job Card: ' + wj.id + '\n' +
+          'Customer: ' + wj.customerName + '\n' +
+          'Vehicle: ' + (wj.vehicleModel || '-') + ' (' + (wj.regNo || '-') + ')\n\n' +
+          (isCollect ? '*Completed Work:*\n' : '*Jobs & Items:*\n') + (tasksList || '-') +
+          (wj.mohanNotes ? '\n\n*Extra Fittings / Notes:*\n' + wj.mohanNotes : '') +
+          '\n\n*Total Estimate:* ' + formatINR(est) +
+          '\n*Advance Paid:* ' + formatINR(adv) +
+          '\n*Balance Due:* ' + formatINR(rem) +
+          footer;
+
+        window.open('https://wa.me/' + phoneClean + '?text=' + encodeURIComponent(msgText), '_blank');
+        showToast((isCollect ? 'Opening WhatsApp collection message for ' : 'Opening WhatsApp update message for ') + wj.customerName);
+      }
+
+      // Disable pinch-in/pinch-out zoom (iOS Safari & multi-touch) and Ctrl/Cmd+wheel zoom
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('wheel', function (e) {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+
+      updateBiometricLoginButton();
+    })();
+  </script>
+</body>
+</html>
