@@ -1484,6 +1484,23 @@ var completedRows = state.bills.map(function (b) {
                 '<div><label class="block text-slate-400 mb-1">Vehicle In-Time (Local Default) *</label><input type="datetime-local" name="inTime" value="' + getLocalDateTimeNow() + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-cyan-300 font-mono-code" /></div>' +
                 '<div><label class="block text-slate-400 mb-1">Odometer KMs In *</label><input type="number" name="kmsIn" min="0" required placeholder="e.g. 12450" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white font-mono-code" /></div>' +
               '</div>' +
+              '<div class="space-y-2 p-3 rounded-xl bg-[#0D0F12] border border-white/10">' +
+  '<div class="flex items-center justify-between">' +
+    '<label class="text-[11px] font-bold text-cyan-300 uppercase font-mono-code">Job Items / Services</label>' +
+    '<button type="button" id="btnAddDirectItemRow" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">+ Add Item</button>' +
+  '</div>' +
+  '<div id="directCheckInItemsList" class="space-y-2">' +
+    '<div class="direct-item-row grid grid-cols-12 gap-2 items-center">' +
+      '<input type="text" data-di-name="1" placeholder="Item / Service name" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-white" />' +
+      '<input type="number" min="1" value="1" data-di-qty="1" placeholder="Qty" class="col-span-2 px-2 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-white font-mono-code text-center" />' +
+      '<input type="text" inputmode="numeric" data-di-price="1" data-comma-amount="1" placeholder="Price" class="col-span-3 px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-emerald-400 font-mono-code text-right" />' +
+      '<button type="button" data-remove-di-row="1" class="col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm text-center">&times;</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="flex justify-end text-[11px] font-mono-code text-slate-300 pt-1 border-t border-white/5">' +
+    'Items Total: <strong id="directItemsSubtotal" class="text-emerald-400 ml-1">&#8377;0</strong>' +
+  '</div>' +
+'</div>' +
               '<div><label class="block text-amber-300 font-bold mb-1">Final Price Accepted After Negotiation (₹) *</label><input type="text" inputmode="numeric" data-comma-amount="1" name="negotiatedFinalPrice" value="' + esc(defaultAcceptedPrice) + '" required placeholder="Enter exact agreed final price" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-amber-300 font-mono-code" /><p class="text-[10px] text-slate-400 mt-1">Locks the base job price. Any live items added after check-in are billed separately at full MRP.</p></div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                 '<div><label class="block text-slate-400 mb-1">Advance Amount Collected (₹)</label><input type="text" inputmode="numeric" data-comma-amount="1" name="advanceAmount" value="" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /></div>' +
@@ -1747,7 +1764,18 @@ var completedRows = state.bills.map(function (b) {
           var advAmt = Math.max(0, parseAmount(ciFd.get('advanceAmount')));
           var advMode = String(ciFd.get('advanceMode') || 'Cash Counter');
           var newJobId = 'JC-2026-' + (101 + state.jobCards.length);
+          var directItems = [];
+document.querySelectorAll('#directCheckInItemsList .direct-item-row').forEach(function (r) {
+  var nm = String((r.querySelector('[data-di-name]') || {}).value || '').trim();
+  var q = Math.max(1, Number((r.querySelector('[data-di-qty]') || {}).value) || 1);
+  var p = Math.max(0, parseAmount((r.querySelector('[data-di-price]') || {}).value || 0));
+  if (nm) {
+    directItems.push({ name: nm, qty: q, price: p, total: q * p });
+  }
+});
+var finalLineItems = itemsList.length ? itemsList : directItems;
           state.jobCards.unshift({
+            items: directItems,
             id: newJobId,
             enquiryId: cEnq ? cEnq.id : 'DIRECT',
             ownerStaffId: cEnq ? cEnq.assignedTo : u.id,
@@ -1755,7 +1783,7 @@ var completedRows = state.bills.map(function (b) {
             phone: cEnq ? cEnq.phone : String(ciFd.get('phone') || '').trim(),
             regNo: cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
             vehicleModel: cEnq ? cEnq.vehicleModel : (String(ciFd.get('vehicleModel') || '').trim() + (ciFd.get('vehicleVariant') ? ' ' + String(ciFd.get('vehicleVariant')).trim() : '')),
-            lineItems: itemsList,
+            lineItems: finalLineItems,
             grossAmount: cEnq ? (Number(cEnq.grossAmount) || 0) : acceptedPrice,
             discountPct: cEnq ? (Number(cEnq.discountPct) || 0) : 0,
             negotiatedFinalPrice: acceptedPrice,
@@ -2035,7 +2063,23 @@ var completedRows = state.bills.map(function (b) {
           return;
         }
       });
+function updateDirectItemsSubtotal() {
+        var subEl = byId('directItemsSubtotal');
+        if (!subEl) return;
+        var total = 0;
+        document.querySelectorAll('#directCheckInItemsList .direct-item-row').forEach(function (r) {
+          var qty = Math.max(1, Number((r.querySelector('[data-di-qty]') || {}).value) || 1);
+          var price = Math.max(0, parseAmount((r.querySelector('[data-di-price]') || {}).value || 0));
+          total += qty * price;
+        });
+        subEl.textContent = formatINR(total);
+      }
 
+      document.addEventListener('input', function (e) {
+        if (e.target.closest('#directCheckInItemsList')) {
+          updateDirectItemsSubtotal();
+        }
+      });
       document.addEventListener('click', function (e) {
         var u = currentUser();
 
@@ -2043,7 +2087,31 @@ var completedRows = state.bills.map(function (b) {
           closeModal();
           return;
         }
+if (e.target.closest('#btnAddDirectItemRow')) {
+          var list = byId('directCheckInItemsList');
+          if (list) {
+            var row = document.createElement('div');
+            row.className = 'direct-item-row grid grid-cols-12 gap-2 items-center';
+            row.innerHTML =
+              '<input type="text" data-di-name="1" placeholder="Item / Service name" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-white" />' +
+              '<input type="number" min="1" value="1" data-di-qty="1" placeholder="Qty" class="col-span-2 px-2 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-white font-mono-code text-center" />' +
+              '<input type="text" inputmode="numeric" data-di-price="1" data-comma-amount="1" placeholder="Price" class="col-span-3 px-2.5 py-1.5 rounded-lg bg-[#161920] border border-white/15 text-xs text-emerald-400 font-mono-code text-right" />' +
+              '<button type="button" data-remove-di-row="1" class="col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm text-center">&times;</button>';
+            list.appendChild(row);
+          }
+          return;
+        }
 
+        var remDiBtn = e.target.closest('[data-remove-di-row]');
+        if (remDiBtn) {
+          var targetRow = remDiBtn.closest('.direct-item-row');
+          var parentList = byId('directCheckInItemsList');
+          if (targetRow && parentList && parentList.querySelectorAll('.direct-item-row').length > 1) {
+            targetRow.remove();
+            updateDirectItemsSubtotal();
+          }
+          return;
+        }
         if (e.target.closest('#btnAdminExportJson') && u.role === 'ADMIN') {
           exportPowerBiSnapshot();
           showToast('Downloaded Power BI JSON backup snapshot.');
