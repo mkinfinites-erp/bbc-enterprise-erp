@@ -1371,7 +1371,9 @@ var completedRows = state.bills.map(function (b) {
             '<div class="flex items-start justify-between gap-2">' +
               '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-rose-500/20 text-rose-300">' + esc(b.id) + '</span> <strong class="text-white ml-1">' + esc(b.customerName) + '</strong></div>' +
               '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'LOCKED' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300') + '">GATE-PASS: ' + esc(b.gatePassStatus) + '</span>' +
-            '</div>' +
+            '</div>' (b.settlementApprovalStatus === 'APPROVED' && (Number(b.settlementWaiverAmount) || 0) > 0
+          ? '<div class="text-[11px] text-emerald-300 font-mono-code">MD Settlement Approved: Original ' + formatINR(b.originalGrandTotal || b.grandTotal) + ' &bull; Waiver ' + formatINR(b.settlementWaiverAmount) + '</div>'
+          : '') +
             '<div class="grid grid-cols-3 gap-2 text-xs p-3 rounded-xl bg-[#0D0F12] font-mono-code">' +
               '<div><div class="text-[10px] text-slate-400">TOTAL</div><strong class="text-white">' + formatINR(b.grandTotal) + '</strong></div>' +
               '<div><div class="text-[10px] text-slate-400">PAID</div><strong class="text-emerald-400">' + formatINR(b.paidAmount) + '</strong></div>' +
@@ -2841,8 +2843,7 @@ if (setReqBtn) {
         '</div>' +
         '<form id="formSettlementRequest" data-bill-id="' + esc(sb.id) + '" class="space-y-3 text-xs">' +
           '<div><label class="block text-amber-300 font-bold mb-1">Customer Willing Additional Amount (₹)</label>' +
-            '<input type="text" inputmode="numeric" data-comma-amount="1" name="additionalAmount" value="' + formatIndianInput(Math.min(3500, sBal)) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-emerald-400 font-mono-code" />' +
-            '<p class="text-[10px] text-slate-400 mt-1">Example: if ₹5,800 is due with ₹0 paid and customer agrees to ₹3,500, enter 3,500. Final bill total becomes Paid + this amount.</p>' +
+'<input type="text" inputmode="numeric" data-comma-amount="1" name="additionalAmount" placeholder="Enter amount" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-emerald-400 font-mono-code" />' +
           '</div>' +
           '<div><label class="block text-slate-400 mb-1">Negotiation Note / Reason *</label>' +
             '<input name="reason" required placeholder="e.g. Customer agreed for final settlement" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
@@ -2868,40 +2869,31 @@ if (mdAppSet && (u.role === 'MD' || u.role === 'ADMIN')) {
     var waiver = Math.max(0, prevTotal - finalTotal);
     var addToCollect = Math.max(0, finalTotal - (Number(sbApp.paidAmount) || 0));
 
-    showConfirm(
-      'Approve Final Closing Amount',
-      'Update ' + sbApp.id + ' (' + sbApp.customerName + ') from ' + formatINR(prevTotal) + ' to final ' + formatINR(finalTotal) + ' (Waiver: ' + formatINR(waiver) + '), mark payment completed, and clear Gate-Pass?',
-      'Approve & Clear',
-      function () {
-        sbApp.originalGrandTotal = sbApp.originalGrandTotal || prevTotal;
-        sbApp.grandTotal = finalTotal;
-        sbApp.settlementWaiverAmount = (Number(sbApp.settlementWaiverAmount) || 0) + waiver;
-        sbApp.settlementApprovalStatus = 'APPROVED';
-        sbApp.gatePassStatus = 'CLEARED';
-        sbApp.creditApprovalStatus = 'SETTLED_FINAL';
+    var remainingToCollect = Math.max(0, finalTotal - (Number(sbApp.paidAmount) || 0));
+        showConfirm(
+          'Approve Final Closing Amount',
+          'Update ' + sbApp.id + ' (' + sbApp.customerName + ') from ' + formatINR(prevTotal) + ' to final ' + formatINR(finalTotal) + ' (Waiver: ' + formatINR(waiver) + ')? ' + (remainingToCollect > 0 ? 'Gate-Pass stays LOCKED so Gomathi can collect ' + formatINR(remainingToCollect) + '.' : 'No balance left — Gate-Pass will CLEAR.'),
+          'Approve Settlement',
+          function () {
+            sbApp.originalGrandTotal = sbApp.originalGrandTotal || prevTotal;
+            sbApp.grandTotal = finalTotal;
+            sbApp.settlementWaiverAmount = (Number(sbApp.settlementWaiverAmount) || 0) + waiver;
+            sbApp.settlementApprovalStatus = 'APPROVED';
+            sbApp.creditApprovalStatus = 'SETTLED_APPROVED';
+            sbApp.gatePassStatus = remainingToCollect <= 0 ? 'CLEARED' : 'LOCKED';
 
-        if (addToCollect > 0) {
-          sbApp.paidAmount = finalTotal;
-          state.cashLedger.unshift({
-            receiptId: 'RCPT-' + (1001 + state.cashLedger.length),
-            timestamp: getLocalDateTimeNow().replace('T', ' '),
-            billId: sbApp.id,
-            customerName: sbApp.customerName,
-            paymentMode: 'Final Settlement (MD Approved)',
-            referenceNo: 'CLOSING_SETTLEMENT',
-            remarks: sbApp.settlementReason || 'MD-approved final settlement',
-            amount: addToCollect,
-            verifiedBy: u.name
-          });
-        } else {
-          sbApp.paidAmount = finalTotal;
-        }
-
-        logAudit('SETTLEMENT', sbApp.id, sbApp.customerName + ' — Final ' + formatINR(finalTotal) + ' (Waiver ' + formatINR(waiver) + ')', 'APPROVED_CLEARED', u.name, sbApp.settlementReason || '');
-        saveState(); renderDashboard(); renderBilling(); updateNavBadges();
-        showToast('Closing amount approved! ' + sbApp.id + ' is marked paid & Gate-Pass CLEARED.');
-      }
-    );
+            logAudit(
+              'SETTLEMENT',
+              sbApp.id,
+              sbApp.customerName + ' — Final ' + formatINR(finalTotal) + ' (Waiver ' + formatINR(waiver) + ')',
+              remainingToCollect <= 0 ? 'APPROVED_CLEARED' : 'APPROVED_AWAITING_COLLECTION',
+              u.name,
+              'Collect ' + formatINR(remainingToCollect)
+            );
+            saveState(); renderDashboard(); renderBilling(); updateNavBadges();
+            showToast('Settlement approved! Bill updated to ' + formatINR(finalTotal) + ' — Gomathi can now collect ' + formatINR(remainingToCollect) + '.');
+          }
+        );
   }
   return;
 }
