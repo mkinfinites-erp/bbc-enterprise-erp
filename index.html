@@ -363,12 +363,12 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-black text-white">Workforce Roster, Daily Attendance &amp; Salary Ledger</h2>
-              <p class="text-xs text-slate-400">Only <strong class="text-rose-400">Swathi Krishnan V (MD)</strong> manages logins, base salaries &amp; payouts. Attendance defaults to <strong>Not Marked</strong>.</p>
+              <p class="text-xs text-slate-400"><strong class="text-rose-400">Swathi Krishnan V (MD)</strong> &amp; <strong class="text-cyan-300">Manager</strong> can add Staff (attendance-only) and mark attendance. Admin is excluded from attendance.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="attMarkDate" type="date" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-xs text-white font-mono-code" />
               <button type="button" id="btnExportAttExcel" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Export Attendance &amp; Salary Excel</button>
-              <button type="button" id="btnOpenCreateUser" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">+ Create New User (MD Only)</button>
+              <button type="button" id="btnOpenCreateUser" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white">+ Add User / Staff</button>
             </div>
           </div>
 
@@ -491,6 +491,40 @@
         return m ? (m[1] + ' ' + m[2] + ' ' + m[3] + ' ' + m[4]) : clean;
       }
 
+      // Compute Job Card total: locked negotiatedFinalPrice (base) + live-added items at full MRP (excluding removed items)
+      function computeJobCardTotals(job) {
+        var lineItems = job.lineItems || [];
+        var baseGross = 0;
+        var liveMrpTotal = 0;
+        lineItems.forEach(function (li) {
+          if (li.removedBySales) return;
+          var amt = (Number(li.price) || 0) * (Number(li.qty) || 1);
+          if (li.isLiveAdd) {
+            liveMrpTotal += amt;
+          } else {
+            baseGross += amt;
+          }
+        });
+        var baseTotal = (typeof job.negotiatedFinalPrice === 'number' && !isNaN(job.negotiatedFinalPrice) && job.negotiatedFinalPrice >= 0 && job.basePriceLocked)
+          ? job.negotiatedFinalPrice
+          : Math.round(baseGross * (1 - (Number(job.discountPct) || 0) / 100));
+        return {
+          baseGross: baseGross,
+          baseTotal: baseTotal,
+          liveMrpTotal: liveMrpTotal,
+          grandTotal: Math.max(0, Math.round(baseTotal + liveMrpTotal))
+        };
+      }
+
+      function exportPowerBiSnapshot() {
+        var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'BBC_PowerBI_Snapshot_' + stamp + '.json';
+        a.click();
+      }
+
       function showToast(msg) {
         var el = byId('toastBox');
         if (!el) return;
@@ -530,7 +564,6 @@
       }
 
       function seedDefaultState() {
-        var today = getLocalDateStr();
         var items = [
           { sku: 'BBC-0006', name: '18 NO CLIP', brand: 'Primary', bucket: 'CONSUMABLE_BULK', qty: 367, reserved: 0, price: 35 },
           { sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', brand: 'MOCO', bucket: 'PHYSICAL_TRACKED', qty: 4, reserved: 0, price: 19500 },
@@ -553,14 +586,15 @@
         }
         return {
           staff: [
-            { id: 'STF_SWATHI', name: 'Swathi Krishnan V', username: 'swathi', password: 'bbc123', role: 'MD', roleLabel: 'Managing Director', pin: '1111', phone: '9842700001', discountCap: 100, monthlySalary: 85000, isActive: true },
-            { id: 'STF_MADHAN', name: 'Madhan', username: 'madhan', password: 'bbc123', role: 'MANAGER', roleLabel: 'Workshop Manager', pin: '2222', phone: '9842700002', discountCap: 9.99, monthlySalary: 45000, isActive: true },
-            { id: 'STF_JOHN', name: 'John', username: 'john', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '3333', phone: '9842700003', discountCap: 5, monthlySalary: 25000, isActive: true },
-            { id: 'STF_CHANDRU', name: 'Chandru', username: 'chandru', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '4444', phone: '9842700004', discountCap: 5, monthlySalary: 25000, isActive: true },
-            { id: 'STF_DINESH', name: 'Dinesh', username: 'dinesh', password: 'bbc123', role: 'STOCK_SUPERVISOR', roleLabel: 'Stock Supervisor (Yard & In/Out)', pin: '5555', phone: '9842700005', discountCap: 0, monthlySalary: 24000, isActive: true },
-            { id: 'STF_GOMATHI', name: 'Gomathi', username: 'gomathi', password: 'bbc123', role: 'ACCOUNTS', roleLabel: 'Billing & Accounts Exec', pin: '6666', phone: '9842700006', discountCap: 0, monthlySalary: 26000, isActive: true },
-            { id: 'STF_MOHAN', name: 'Mohan', username: 'mohan', password: 'bbc123', role: 'ELECTRICAL', roleLabel: 'Floor & Electrical Lead', pin: '7777', phone: '9842700007', discountCap: 0, monthlySalary: 28000, isActive: true },
-            { id: 'STF_SASI', name: 'Sasi', username: 'sasi', password: 'bbc123', role: 'QC_HEAD', roleLabel: 'QC Head (Verification)', pin: '8888', phone: '9842700008', discountCap: 0, monthlySalary: 26000, isActive: true }
+            { id: 'STF_PBI_ADMIN', name: 'MK PowerBI Admin', username: 'admin', password: '762702', role: 'ADMIN', roleLabel: 'System & Power BI Admin', pin: '9878', phone: '9880511174', discountCap: 0, monthlySalary: 0, isActive: true, hasLogin: true },
+            { id: 'STF_SWATHI', name: 'Swathi Krishnan V', username: 'swathi', password: 'bbc123', role: 'MD', roleLabel: 'Managing Director', pin: '1111', phone: '9842700001', discountCap: 100, monthlySalary: 85000, isActive: true, hasLogin: true },
+            { id: 'STF_MADHAN', name: 'Madhan', username: 'madhan', password: 'bbc123', role: 'MANAGER', roleLabel: 'Workshop Manager', pin: '2222', phone: '9842700002', discountCap: 9.99, monthlySalary: 45000, isActive: true, hasLogin: true },
+            { id: 'STF_JOHN', name: 'John', username: 'john', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '3333', phone: '9842700003', discountCap: 5, monthlySalary: 25000, isActive: true, hasLogin: true },
+            { id: 'STF_CHANDRU', name: 'Chandru', username: 'chandru', password: 'bbc123', role: 'SALES', roleLabel: 'Sales Executive', pin: '4444', phone: '9842700004', discountCap: 5, monthlySalary: 25000, isActive: true, hasLogin: true },
+            { id: 'STF_DINESH', name: 'Dinesh', username: 'dinesh', password: 'bbc123', role: 'STOCK_SUPERVISOR', roleLabel: 'Stock Supervisor (Yard & In/Out)', pin: '5555', phone: '9842700005', discountCap: 0, monthlySalary: 24000, isActive: true, hasLogin: true },
+            { id: 'STF_GOMATHI', name: 'Gomathi', username: 'gomathi', password: 'bbc123', role: 'ACCOUNTS', roleLabel: 'Billing & Accounts Exec', pin: '6666', phone: '9842700006', discountCap: 0, monthlySalary: 26000, isActive: true, hasLogin: true },
+            { id: 'STF_MOHAN', name: 'Mohan', username: 'mohan', password: 'bbc123', role: 'ELECTRICAL', roleLabel: 'Floor & Electrical Lead', pin: '7777', phone: '9842700007', discountCap: 0, monthlySalary: 28000, isActive: true, hasLogin: true },
+            { id: 'STF_SASI', name: 'Sasi', username: 'sasi', password: 'bbc123', role: 'QC_HEAD', roleLabel: 'QC Head (Verification)', pin: '8888', phone: '9842700008', discountCap: 0, monthlySalary: 26000, isActive: true, hasLogin: true }
           ],
           attendance: [],
           salaryDisbursements: [],
@@ -568,59 +602,10 @@
           auditLogs: [],
           customers: [],
           items: items,
-          enquiries: [
-            {
-              id: 'ENQ-1001', createdAt: Date.now() - 3600000 * 2, nextFollowUpDate: today,
-              customerName: 'Karthik Subramanian', phone: '9842711223', regNo: 'TN 30 BX 4512',
-              vehicleModel: 'Mahindra Thar ROXX', source: 'Call Queue',
-              lineItems: [{ sku: 'BBC-0491', name: 'MOCO XL-08 8GB+256GB ANDROID QLED + 360', qty: 1, price: 24500 }],
-              grossAmount: 24500, discountPct: 0, lastApprovedDiscountPct: 0, estimatedAmount: 24500, discountStatus: 'APPROVED',
-              step: 0, assignedTo: null, gstRequested: false, rejectionStatus: 'NONE', rejectionReason: ''
-            },
-            {
-              id: 'ENQ-1002', createdAt: Date.now() - 86400000 * 2, nextFollowUpDate: '2026-12-18',
-              customerName: 'Aravindh Raj', phone: '9842733445', regNo: 'TN 30 AZ 8819',
-              vehicleModel: 'Hyundai Creta N-Line', source: 'Walk-In',
-              lineItems: [{ sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', qty: 1, price: 19500 }],
-              grossAmount: 19500, discountPct: 8, lastApprovedDiscountPct: 4, estimatedAmount: 17940, discountStatus: 'PENDING_MADHAN',
-              step: 2, assignedTo: 'STF_JOHN', gstRequested: true, rejectionStatus: 'NONE', rejectionReason: ''
-            }
-          ],
-          jobCards: [
-            {
-              id: 'JC-2026-101', enquiryId: 'DIRECT', ownerStaffId: 'STF_JOHN',
-              customerName: 'Prakash K', phone: '9842799112', regNo: 'TN 54 AC 9999',
-              vehicleModel: 'Toyota Fortuner Legender',
-              lineItems: [
-                { sku: 'BBC-0009', name: '360 CAMERA 2K BIRD VIEW', qty: 1, price: 19500 },
-                { sku: 'BBC-0261', name: 'CUSTOM FITMENT & WIRING LABOUR', qty: 1, price: 1500 }
-              ],
-              grossAmount: 21000, discountPct: 0, estimatedAmount: 21000,
-              advanceAmount: 5000, advanceMode: 'UPI / GPay / PhonePe', gstRequested: false,
-              vehicleCheckIn: { inTime: today + 'T09:30', outTime: '', kmsIn: 14250, kmsOut: null, thingsInside: 'Fastag, Sunglasses', photos: { front: 'OK', rear: 'OK', left: 'OK', right: 'OK', interior: 'OK' } },
-              tasks: [
-                { label: '1x 360 CAMERA 2K BIRD VIEW', done: false, missingStock: false },
-                { label: '1x CUSTOM FITMENT & WIRING LABOUR', done: false, missingStock: false }
-              ],
-              status: 'IN_PROGRESS', sentToQc: false, reworkReason: '', qcApproved: false
-            }
-          ],
-          bills: [
-            {
-              id: 'BBC-NG-26-0184', jobId: 'JC-2026-081', customerName: 'Vigneshwaran M', phone: '9842755661',
-              regNo: 'TN 54 D 4455', vehicleModel: 'Toyota Innova Hycross', billType: 'NON_GST',
-              workSummary: '1x MOCO XL-08 8GB+256GB ANDROID QLED + 360',
-              subtotal: 24500, gstAmount: 0, grandTotal: 24500, paidAmount: 10000,
-              gatePassStatus: 'LOCKED', creditApprovalStatus: 'NONE', overrideReason: ''
-            }
-          ],
-          cashLedger: [
-            {
-              receiptId: 'RCPT-1001', timestamp: today + ' 10:15', billId: 'BBC-NG-26-0184',
-              customerName: 'Vigneshwaran M', paymentMode: 'UPI / GPay / PhonePe',
-              referenceNo: 'UTR63501122', remarks: 'Part payment advance', amount: 10000, verifiedBy: 'Gomathi'
-            }
-          ]
+          enquiries: [],
+          jobCards: [],
+          bills: [],
+          cashLedger: []
         };
       }
 
@@ -822,7 +807,7 @@
           var firstId = Object.keys(bioMap)[0];
           targetUser = state.staff.find(function (s) { return s.id === firstId; });
         }
-        if (!targetUser || !targetUser.isActive || !bioMap[targetUser.id]) {
+        if (!targetUser || !targetUser.isActive || targetUser.role === 'STAFF' || targetUser.hasLogin === false || !bioMap[targetUser.id]) {
           showToast('No active Fingerprint / Face ID registered for this user on this device.');
           return;
         }
@@ -845,6 +830,7 @@
       }
 
       function getAllowedTabs(role) {
+        if (role === 'ADMIN') return ['dashboard', 'funnel', 'inventory', 'jobcards', 'billing', 'attendance'];
         if (role === 'MD') return ['dashboard', 'funnel', 'jobcards', 'billing', 'attendance'];
         if (role === 'MANAGER') return ['dashboard', 'funnel', 'jobcards', 'billing', 'attendance'];
         if (role === 'SALES') return ['funnel', 'jobcards'];
@@ -856,7 +842,7 @@
       }
 
       function getDefaultTab(role) {
-        if (role === 'MD' || role === 'MANAGER') return 'dashboard';
+        if (role === 'ADMIN' || role === 'MD' || role === 'MANAGER') return 'dashboard';
         if (role === 'SALES') return 'funnel';
         if (role === 'STOCK_SUPERVISOR') return 'jobcards';
         if (role === 'ACCOUNTS') return 'billing';
@@ -909,8 +895,14 @@
       function renderDashboard() {
         var u = currentUser();
         var isMd = u.role === 'MD';
+        var isAdmin = u.role === 'ADMIN';
+        var isMdOrAdmin = isMd || isAdmin;
         var today = getLocalDateStr();
-        var presentCount = state.attendance.filter(function (a) { return a.date === today && (a.status === 'Present' || a.status === 'Half-Day'); }).length;
+        var attendanceEligibleStaff = state.staff.filter(function (s) { return s.isActive && s.role !== 'ADMIN'; });
+        var presentCount = state.attendance.filter(function (a) {
+          var st = state.staff.find(function (s) { return s.id === a.staffId; });
+          return st && st.role !== 'ADMIN' && a.date === today && (a.status === 'Present' || a.status === 'Half-Day');
+        }).length;
         var unassignedCount = state.enquiries.filter(function (e) { return !e.assignedTo && e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED'; }).length;
         var activeEnqList = state.enquiries.filter(function (e) { return e.assignedTo && e.step < 5 && e.rejectionStatus !== 'APPROVED_ARCHIVED'; });
         var s1Cnt = activeEnqList.filter(function (e) { return e.step === 1; }).length;
@@ -923,11 +915,11 @@
         var pendingDisc = state.enquiries.filter(function (e) {
           if (e.step >= 5 || e.rejectionStatus === 'APPROVED_ARCHIVED') return false;
           if (e.discountStatus === 'PENDING_MADHAN') return true;
-          if (e.discountStatus === 'PENDING_MD' && isMd) return true;
+          if (e.discountStatus === 'PENDING_MD' && isMdOrAdmin) return true;
           return false;
         });
-        var pendingRejects = isMd ? state.enquiries.filter(function (e) { return e.rejectionStatus === 'PENDING_MD'; }) : [];
-        var pendingCredit = isMd ? state.bills.filter(function (b) { return b.creditApprovalStatus === 'PENDING_MD'; }) : [];
+        var pendingRejects = isMdOrAdmin ? state.enquiries.filter(function (e) { return e.rejectionStatus === 'PENDING_MD'; }) : [];
+        var pendingCredit = isMdOrAdmin ? state.bills.filter(function (b) { return b.creditApprovalStatus === 'PENDING_MD'; }) : [];
         var activeCreditOverrides = state.bills.filter(function (b) { return b.gatePassStatus === 'CREDIT_OVERRIDE' && (b.grandTotal - b.paidAmount) > 0; });
         var overdueFollowUps = activeEnqList.filter(function (e) { return e.nextFollowUpDate && e.nextFollowUpDate < today; });
         state.purchaseRequests = state.purchaseRequests || [];
@@ -991,7 +983,7 @@
                 '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-sky-500/20 text-sky-300">' + esc(pr.jobId) + '</span> <strong class="text-white ml-1">' + pr.qty + 'x ' + esc(pr.name) + '</strong> &bull; Est: <span class="text-emerald-400 font-mono-code">' + formatINR(pr.price * pr.qty) + '</span> <span class="text-slate-400 ml-1">(' + esc(pr.regNo || pr.customerName) + ' &bull; By ' + esc(pr.requestedBy) + ')</span></div>' +
                 '<div class="flex gap-1.5">' +
                   '<button type="button" data-md-mark-ordered="' + esc(pr.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Mark Ordered</button>' +
-                  '<button type="button" data-md-dismiss-po="' + esc(pr.id) + '" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-bold">Dismiss</button>' +
+                  '<button type="button" data-md-dismiss-po="' + esc(pr.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject (Unavailable)</button>' +
                 '</div>' +
               '</div>';
             }).join('') : '<div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">No pending new-item or missing-part purchase requests.</div>') +
@@ -1005,18 +997,59 @@
             '<td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-white/10 text-cyan-300">' + esc(al.category) + '</span></td>' +
             '<td class="p-2.5 font-mono-code text-white font-bold">' + esc(al.refId) + '</td>' +
             '<td class="p-2.5 text-slate-200">' + esc(al.summary) + (al.details ? '<div class="text-[10px] text-slate-400">' + esc(al.details) + '</div>' : '') + '</td>' +
-            '<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (String(al.action).indexOf('APPROV') !== -1 || String(al.action).indexOf('ORDER') !== -1 || String(al.action).indexOf('RECEIV') !== -1 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + esc(al.action) + '</span></td>' +
+            '<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (String(al.action).indexOf('APPROV') !== -1 || String(al.action).indexOf('ORDER') !== -1 || String(al.action).indexOf('RECEIV') !== -1 || String(al.action).indexOf('RESET') !== -1 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + esc(al.action) + '</span></td>' +
             '<td class="p-2.5 text-slate-300">' + esc(al.actor) + '</td>' +
           '</tr>';
         }).join('');
 
+        var adminPanelHtml = '';
+        if (isAdmin) {
+          var loginUsersOpts = state.staff.filter(function (s) { return s.role !== 'STAFF' && s.hasLogin !== false; }).map(function (s) {
+            return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.username) + ' — ' + esc(s.roleLabel) + ')</option>';
+          }).join('');
+          adminPanelHtml =
+            '<div class="garage-card p-5 space-y-4 border border-amber-500/40">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div>' +
+                  '<h3 class="text-sm font-black text-amber-300">&#9881; System &amp; Power BI Admin Controls (Excluded from Attendance)</h3>' +
+                  '<p class="text-[11px] text-slate-400">Download full JSON backups for Power BI, reset user passwords/PINs, or purge operational test data.</p>' +
+                '</div>' +
+                '<button type="button" id="btnAdminExportJson" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">&#11015; Download Power BI JSON Backup</button>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+                '<form id="formAdminResetUserPwd" class="p-4 rounded-xl bg-[#0D0F12] border border-white/10 space-y-2.5 text-xs">' +
+                  '<div class="font-bold text-white">Reset User Password / 4-Digit PIN</div>' +
+                  '<select name="targetStaffId" required class="w-full px-3 py-2 rounded-xl bg-[#161920] border border-white/15 text-white">' + loginUsersOpts + '</select>' +
+                  '<div class="grid grid-cols-2 gap-2">' +
+                    '<input type="password" name="newPassword" placeholder="New Password (optional)" class="px-3 py-2 rounded-xl bg-[#161920] border border-white/15 text-white" />' +
+                    '<input type="password" name="newPin" maxlength="4" pattern="\\d{4}" placeholder="New 4-Digit PIN" class="px-3 py-2 rounded-xl bg-[#161920] border border-amber-500/30 text-amber-300 font-mono-code" />' +
+                  '</div>' +
+                  '<button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-[#0D0F12] font-extrabold">Reset Selected User Credentials</button>' +
+                '</form>' +
+                '<div class="p-4 rounded-xl bg-[#0D0F12] border border-rose-500/30 space-y-2.5 text-xs">' +
+                  '<div class="font-bold text-rose-300">Backup &amp; Controlled Data Purge</div>' +
+                  '<div class="flex flex-wrap gap-3 text-[11px] text-slate-300">' +
+                    '<label class="flex items-center gap-1.5"><input type="checkbox" id="purgeTxChk" checked class="accent-rose-500" /> Enquiries, Jobs, Bills, Cash, POs, Attendance</label>' +
+                    '<label class="flex items-center gap-1.5"><input type="checkbox" id="purgeCustChk" class="accent-rose-500" /> Customers</label>' +
+                    '<label class="flex items-center gap-1.5"><input type="checkbox" id="purgeAuditChk" class="accent-rose-500" /> Audit Logs</label>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-2">' +
+                    '<input id="purgeConfirmInput" type="text" placeholder="Type PURGE to confirm" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-[#161920] border border-rose-500/40 text-white font-mono-code" />' +
+                    '<button type="button" id="btnAdminPurgeData" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-extrabold">Backup &amp; Purge</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+
         byId('view-dashboard').innerHTML =
+          adminPanelHtml +
           '<div class="grid grid-cols-2 lg:grid-cols-5 gap-4">' +
             '<button type="button" data-nav-kpi="unassigned" class="garage-card p-5 border-l-4 border-l-amber-500 text-left hover:border-amber-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Unassigned Queue</div><div class="text-2xl font-black text-amber-300 mt-1">' + unassignedCount + '</div></button>' +
             '<button type="button" data-nav-kpi="funnel" class="garage-card p-5 border-l-4 border-l-purple-500 text-left hover:border-purple-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">5-Step Enquiries</div><div class="text-2xl font-black text-purple-300 mt-1">' + activeEnqList.length + '</div><div class="text-[10px] font-mono-code text-slate-400 mt-1">S1:' + s1Cnt + ' S2:' + s2Cnt + ' S3:' + s3Cnt + ' S4:' + s4Cnt + '</div></button>' +
             '<button type="button" data-nav-kpi="jobcards" class="garage-card p-5 border-l-4 border-l-cyan-500 text-left hover:border-cyan-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Active Job Cards</div><div class="text-2xl font-black text-cyan-300 mt-1">' + activeJobs + '</div></button>' +
             '<button type="button" data-nav-kpi="billing" class="garage-card p-5 border-l-4 border-l-emerald-500 text-left hover:border-emerald-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Completed Jobs (Day 1)</div><div class="text-2xl font-black text-emerald-400 mt-1">' + state.bills.filter(function (b) { return b.paidAmount >= b.grandTotal || b.gatePassStatus === 'CLEARED'; }).length + '</div><div class="text-[11px] font-mono-code text-slate-300 mt-0.5">Collected: <strong class="text-emerald-300">' + formatINR(collected) + '</strong></div></button>' +
-            '<button type="button" data-nav-kpi="attendance" class="garage-card p-5 border-l-4 border-l-rose-500 text-left hover:border-rose-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Staff Present Today</div><div class="text-2xl font-black text-white mt-1">' + presentCount + ' / ' + state.staff.filter(function (s) { return s.isActive; }).length + '</div></button>' +
+            '<button type="button" data-nav-kpi="attendance" class="garage-card p-5 border-l-4 border-l-rose-500 text-left hover:border-rose-400/60 transition cursor-pointer w-full"><div class="text-[10px] font-mono-code uppercase text-slate-400">Staff Present Today</div><div class="text-2xl font-black text-white mt-1">' + presentCount + ' / ' + attendanceEligibleStaff.length + '</div></button>' +
           '</div>' +
           '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
             '<div class="garage-card p-5 space-y-3 border border-cyan-500/30">' +
@@ -1035,10 +1068,10 @@
           '</div>' +
           (otherEscalationsHtml ? '<div class="garage-card p-5 space-y-3 border border-purple-500/30"><div class="flex items-center justify-between"><h3 class="text-sm font-black text-purple-300">&#9888; 5. Gate-Pass Requests &amp; Rejected Leads</h3><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-mono-code font-bold">' + (pendingCredit.length + pendingRejects.length) + ' Pending</span></div>' + otherEscalationsHtml + '</div>' : '') +
           '<div class="garage-card p-5 space-y-3 border border-emerald-500/25">' +
-            '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-white">&#128220; Permanent Month-End Approvals &amp; Items Ordered Audit Log</h3><p class="text-[11px] text-slate-400">Tracks every Discount, Credit Override, Gate-Pass, Lead Rejection, and MD Purchase Order decision.</p></div><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-emerald-300 font-bold">' + state.auditLogs.length + ' Entries</span><button type="button" id="btnExportAuditCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Audit CSV</button></div></div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-white">&#128220; Permanent Month-End Approvals &amp; Items Ordered Audit Log</h3><p class="text-[11px] text-slate-400">Tracks every Discount, Credit Override, Gate-Pass, Lead Rejection, Removal, Password Reset, and MD Purchase Order decision.</p></div><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-emerald-300 font-bold">' + state.auditLogs.length + ' Entries</span><button type="button" id="btnExportAuditCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Audit CSV</button></div></div>' +
             '<div class="overflow-x-auto max-h-72"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Category</th><th class="p-2.5">Ref ID</th><th class="p-2.5">Summary / Details</th><th class="p-2.5 text-center">Decision</th><th class="p-2.5">By</th></tr></thead><tbody class="divide-y divide-white/5">' + (auditRowsHtml || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">No approvals or purchase order actions recorded yet.</td></tr>') + '</tbody></table></div>' +
           '</div>' +
-          (isMd ? (function () {
+          (isMdOrAdmin ? (function () {
             var completedRows = state.bills.map(function (b) {
               return '<tr class="hover:bg-white/[0.02]"><td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(b.id) + '</td><td class="p-2.5 text-white font-semibold">' + esc(b.customerName) + '</td><td class="p-2.5 text-slate-300">' + esc(b.vehicleModel || '-') + '</td><td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(b.paidAmount) + '</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'CLEARED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300') + '">' + esc(b.gatePassStatus) + '</span></td></tr>';
             }).join('');
@@ -1183,6 +1216,7 @@
         var isDinesh = u.id === 'STF_DINESH' || u.role === 'STOCK_SUPERVISOR';
         var isSasi = u.id === 'STF_SASI' || u.role === 'QC_HEAD';
         var isSales = u.role === 'SALES';
+        var isMd = u.role === 'MD';
         var directBtn = byId('btnDirectVehicleCheckIn');
         if (directBtn) directBtn.style.display = isSales ? '' : 'none';
         var q = String(byId('jobHistorySearchInput').value || '').trim().toLowerCase();
@@ -1194,22 +1228,37 @@
           return true;
         });
         byId('jobCardsList').innerHTML = list.length ? list.map(function (j) {
+          var totals = computeJobCardTotals(j);
           var tasks = j.tasks || [];
-          var doneCnt = tasks.filter(function (t) { return t.done; }).length;
-          var allTasksDone = tasks.length > 0 && doneCnt === tasks.length;
-          var pct = tasks.length ? Math.round((doneCnt / tasks.length) * 100) : 0;
-          var hasMissing = tasks.some(function (t) { return t.missingStock; });
+          var activeTasks = tasks.filter(function (t) { return !t.removedBySales; });
+          var doneCnt = activeTasks.filter(function (t) { return t.done; }).length;
+          var allTasksDone = activeTasks.length > 0 && doneCnt === activeTasks.length;
+          var pct = activeTasks.length ? Math.round((doneCnt / activeTasks.length) * 100) : 0;
+          var hasMissing = activeTasks.some(function (t) { return t.missingStock; });
           var owner = state.staff.find(function (s) { return s.id === j.ownerStaffId; });
           var taskHtml = tasks.map(function (t, idx) {
+            if (t.removedBySales) {
+              return '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#0D0F12]/60 border border-white/5 text-xs opacity-50">' +
+                '<span class="line-through text-slate-500">' + esc(t.label) + '</span>' +
+                '<span class="px-2 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[10px] font-bold">REMOVED (CUSTOMER CONFIRMED)</span>' +
+              '</div>';
+            }
             var lockCheckbox = !isMohan || Boolean(t.missingStock);
             var poMatch = (state.purchaseRequests || []).find(function (pr) {
               return pr.jobId === j.id && (pr.name === t.label || String(t.label || '').indexOf(pr.name) !== -1 || String(pr.name || '').indexOf(t.label) !== -1);
             });
             var isPoOrdered = Boolean(poMatch && poMatch.status === 'ORDERED');
             var isPoRejected = Boolean(t.poRejected || (poMatch && poMatch.status === 'DISMISSED'));
+            var liMatch = (j.lineItems && j.lineItems[idx]) ? j.lineItems[idx] : null;
+            var liveBadge = (liMatch && liMatch.isLiveAdd)
+              ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-mono-code font-bold">MRP (NO DISC)</span>'
+              : '';
             var poBadgeHtml = '';
             if (isPoRejected) {
               poBadgeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">REJECTED BY MD</span>' +
+                ((isSales || isMd)
+                  ? '<button type="button" data-remove-rejected-item="' + esc(j.id) + '" data-task-idx="' + idx + '" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[10px] text-rose-200 font-bold">Remove Item</button>'
+                  : '') +
                 '<button type="button" data-replace-rejected-item="' + esc(j.id) + '" data-task-idx="' + idx + '" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-[10px] text-cyan-300 font-bold">Add Alternative</button>';
             } else if (t.missingStock) {
               poBadgeHtml = '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">MISSING STOCK</span>' +
@@ -1227,7 +1276,7 @@
             return '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#0D0F12] border border-white/5 text-xs">' +
               '<label class="flex items-center gap-2 ' + (!lockCheckbox ? 'cursor-pointer' : 'opacity-65 cursor-not-allowed') + '">' +
                 '<input type="checkbox" data-toggle-job-task="' + esc(j.id) + '" data-task-idx="' + idx + '" ' + (t.done ? 'checked' : '') + ' ' + (lockCheckbox ? 'disabled title="Dinesh (Stock Supervisor) must clear Missing Flag first"' : '') + ' class="accent-emerald-500" />' +
-                '<span class="' + (t.done ? 'line-through text-slate-500' : 'text-white') + '">' + esc(t.label) + '</span>' +
+                '<span class="' + (t.done ? 'line-through text-slate-500' : 'text-white') + '">' + esc(t.label) + '</span>' + liveBadge +
               '</label>' +
               '<div class="flex flex-wrap items-center gap-1.5">' + poBadgeHtml + flagActionHtml + '</div>' +
             '</div>';
@@ -1237,17 +1286,17 @@
               '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-cyan-500/20 text-cyan-300">' + esc(j.id) + '</span> <strong class="text-white ml-1">' + esc(j.customerName) + '</strong> <a href="tel:' + esc(j.phone || '') + '" class="text-[11px] font-mono-code text-emerald-400 ml-1">&#128222; ' + esc(j.phone || '-') + '</a> <span class="text-xs font-mono-code text-cyan-300 ml-1">' + esc(j.regNo) + '</span></div>' +
               '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (j.status === 'REWORK_REQUIRED' ? 'bg-rose-500/20 text-rose-300' : (j.sentToQc ? 'bg-cyan-500/20 text-cyan-300' : 'bg-amber-500/20 text-amber-300')) + '">' + esc(j.status) + '</span>' +
             '</div>' +
-            '<div class="text-xs text-slate-300">' + esc(j.vehicleModel) + ' &bull; KMs In: <strong>' + (j.vehicleCheckIn ? j.vehicleCheckIn.kmsIn : 0) + '</strong> &bull; Est: <strong class="text-emerald-400">' + formatINR(j.estimatedAmount) + '</strong>' + (j.advanceAmount > 0 ? ' &bull; Adv: <strong class="text-cyan-300">' + formatINR(j.advanceAmount) + '</strong>' : '') + '</div>' +
+            '<div class="text-xs text-slate-300">' + esc(j.vehicleModel) + ' &bull; KMs In: <strong>' + (j.vehicleCheckIn ? j.vehicleCheckIn.kmsIn : 0) + '</strong> &bull; Total: <strong class="text-emerald-400">' + formatINR(totals.grandTotal) + '</strong>' + (j.basePriceLocked ? ' <span class="text-[10px] text-amber-300">(Accepted: ' + formatINR(totals.baseTotal) + (totals.liveMrpTotal > 0 ? ' + Live MRP: ' + formatINR(totals.liveMrpTotal) : '') + ')</span>' : '') + (j.advanceAmount > 0 ? ' &bull; Adv: <strong class="text-cyan-300">' + formatINR(j.advanceAmount) + '</strong>' : '') + '</div>' +
             (j.reworkReason ? '<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200 font-semibold">&#9888; <strong>Sasi (QC) Rework Required:</strong> ' + esc(j.reworkReason) + '</div>' : '') +
-            (hasMissing ? '<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200 font-semibold">&#9888; Missing Part Alert sent to <strong>' + esc(owner ? owner.name : 'Sales Owner') + '</strong> &amp; <strong>Swathi (MD) Purchase List</strong>. Clear Flag once arrived to complete item.</div>' : '') +
-            '<div class="space-y-1"><div class="flex justify-between text-[10px] font-mono-code text-slate-400"><span>PROGRESS</span><span>' + doneCnt + ' / ' + tasks.length + ' (' + pct + '%)</span></div><div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:' + pct + '%"></div></div></div>' +
+            (hasMissing ? '<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200 font-semibold">&#9888; Missing Part Alert sent to <strong>' + esc(owner ? owner.name : 'Sales Owner') + '</strong> &amp; <strong>Swathi (MD) Purchase List</strong>. Clear Flag once arrived or remove/replace if MD rejects.</div>' : '') +
+            '<div class="space-y-1"><div class="flex justify-between text-[10px] font-mono-code text-slate-400"><span>PROGRESS</span><span>' + doneCnt + ' / ' + activeTasks.length + ' (' + pct + '%)</span></div><div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:' + pct + '%"></div></div></div>' +
             '<div class="space-y-1.5">' + taskHtml + '</div>' +
             (isMohan
               ? '<div class="space-y-1.5 pt-2 border-t border-white/10"><label class="block text-[10px] font-mono-code uppercase text-amber-300 font-bold">Extra Fittings / Floor Lead Notes (Mohan)</label><textarea data-job-notes-input="' + esc(j.id) + '" rows="4" placeholder="Type extra fittings used or needed to complete the job..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/30 text-xs text-white focus:outline-none focus:border-amber-400">' + esc(j.mohanNotes || '') + '</textarea><div class="flex justify-end"><button type="button" data-save-job-notes="' + esc(j.id) + '" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-[#0D0F12]">Save Description</button></div></div>'
               : (j.mohanNotes ? '<div class="p-2.5 rounded-xl bg-[#0D0F12] border border-white/10 text-[11px] text-slate-300"><div class="text-[10px] font-mono-code uppercase text-amber-300 font-bold mb-1">Floor Lead (Mohan) Extra Fittings Notes:</div>' + esc(j.mohanNotes) + '</div>' : '')) +
             '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
-                '<button type="button" data-job-add-item="' + esc(j.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">+ Add Item (Live Stock)</button>' +
+                '<button type="button" data-job-add-item="' + esc(j.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">+ Add Live Item (Full MRP)</button>' +
                 ((!isSasi && !isDinesh) ? '<button type="button" data-job-whatsapp="' + esc(j.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">&#128172; ' + (j.sasiQcApproved ? 'WhatsApp Collect Msg' : 'WhatsApp Update') + '</button>' : '') +
               '</div>' +
               (isSasi
@@ -1330,6 +1379,8 @@
         var u = currentUser();
         var isMd = u.role === 'MD';
         var canMark = isMd || u.role === 'MANAGER';
+        var createBtn = byId('btnOpenCreateUser');
+        if (createBtn) createBtn.style.display = canMark ? '' : 'none';
         var today = getLocalDateStr();
         if (!byId('attMarkDate').value) byId('attMarkDate').value = today;
         if (!byId('salStartDate').value) byId('salStartDate').value = today.slice(0, 7) + '-01';
@@ -1340,7 +1391,10 @@
         var sEnd = byId('salEndDate').value;
         var totalPayroll = 0;
 
-        byId('attendanceTableBody').innerHTML = state.staff.map(function (s) {
+        // Exclude ADMIN from attendance table & headcount
+        var roster = state.staff.filter(function (s) { return s.role !== 'ADMIN'; });
+
+        byId('attendanceTableBody').innerHTML = roster.map(function (s) {
           var rec = state.attendance.find(function (a) { return a.date === markDate && a.staffId === s.id; });
           var status = rec ? rec.status : 'Not Marked';
           var markedBy = rec ? rec.markedBy : '-';
@@ -1353,8 +1407,12 @@
             return '<option value="' + opt + '" ' + (status === opt ? 'selected' : '') + '>' + opt + '</option>';
           }).join('');
 
+          var loginSub = (s.role === 'STAFF' || s.hasLogin === false)
+            ? '<span class="text-amber-300">No Login (Attendance Only)</span>'
+            : ('ID: ' + esc(s.username));
+
           return '<tr class="hover:bg-white/[0.02]">' +
-            '<td class="p-3"><div class="font-bold text-white">' + esc(s.name) + '</div><div class="text-[10px] font-mono-code text-slate-400">ID: ' + esc(s.username) + ' &bull; ' + esc(s.phone) + '</div></td>' +
+            '<td class="p-3"><div class="font-bold text-white">' + esc(s.name) + '</div><div class="text-[10px] font-mono-code text-slate-400">' + loginSub + ' &bull; ' + esc(s.phone || '-') + '</div></td>' +
             '<td class="p-3"><div class="text-cyan-300 font-semibold">' + esc(s.roleLabel) + '</div><div class="text-[10px] text-slate-400">Max Discount: ' + s.discountCap + '%</div></td>' +
             '<td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (s.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + (s.isActive ? 'ACTIVE' : 'INACTIVE') + '</span></td>' +
             '<td class="p-3"><select data-mark-att="' + esc(s.id) + '" ' + (!canMark || !s.isActive ? 'disabled title="Inactive employee — cannot mark attendance"' : '') + ' class="px-2.5 py-1.5 rounded-lg bg-[#0D0F12] border border-white/15 text-xs text-white ' + (!s.isActive ? 'opacity-50 cursor-not-allowed' : '') + '">' + opts + '</select></td>' +
@@ -1372,6 +1430,7 @@
 
       function showVehicleCheckInModal(enqId) {
         var cEnq = enqId ? state.enquiries.find(function (x) { return x.id === enqId; }) : null;
+        var defaultAcceptedPrice = cEnq ? formatIndianInput(cEnq.estimatedAmount || 0) : '';
         window._ciPhotos = {};
         var brandOpts = Object.keys(INDIAN_VEHICLES).map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
         openModal(
@@ -1391,6 +1450,7 @@
                 '<div><label class="block text-slate-400 mb-1">Vehicle In-Time (Local Default) *</label><input type="datetime-local" name="inTime" value="' + getLocalDateTimeNow() + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-cyan-300 font-mono-code" /></div>' +
                 '<div><label class="block text-slate-400 mb-1">Odometer KMs In *</label><input type="number" name="kmsIn" min="0" required placeholder="e.g. 12450" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white font-mono-code" /></div>' +
               '</div>' +
+              '<div><label class="block text-amber-300 font-bold mb-1">Final Price Accepted After Negotiation (₹) *</label><input type="text" inputmode="numeric" data-comma-amount="1" name="negotiatedFinalPrice" value="' + esc(defaultAcceptedPrice) + '" required placeholder="Enter exact agreed final price" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-amber-300 font-mono-code" /><p class="text-[10px] text-slate-400 mt-1">Locks the base job price. Any live items added after check-in are billed separately at full MRP.</p></div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                 '<div><label class="block text-slate-400 mb-1">Advance Amount Collected (₹)</label><input type="text" inputmode="numeric" data-comma-amount="1" name="advanceAmount" value="" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" /></div>' +
                 '<div><label class="block text-slate-400 mb-1">Advance Payment Mode</label><select name="advanceMode" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"><option>Cash Counter</option><option>UPI / GPay / PhonePe</option><option>Card Swipe (POS)</option><option>Bank Transfer / NEFT</option></select></div>' +
@@ -1451,8 +1511,8 @@
         e.preventDefault();
         var uname = String((byId('loginUsernameInput') && byId('loginUsernameInput').value) || '').trim().toLowerCase();
         var sec = String(byId('loginSecretInput').value || '').trim();
-        var u = state.staff.find(function (s) { return String(s.username || '').toLowerCase() === uname; });
-        if (!u) { showToast('Username not found.'); return; }
+        var u = state.staff.find(function (s) { return s.role !== 'STAFF' && s.hasLogin !== false && String(s.username || '').toLowerCase() === uname; });
+        if (!u) { showToast('Username not found or login disabled.'); return; }
         if (!u.isActive) { showToast('Account inactive.'); return; }
         if (sec === u.pin || sec === u.password) {
           byId('loginSecretInput').value = '';
@@ -1540,6 +1600,25 @@
         e.preventDefault();
         var u = currentUser();
 
+        if (e.target.id === 'formAdminResetUserPwd') {
+          if (u.role !== 'ADMIN') { showToast('Only Admin can reset user passwords here.'); return; }
+          var arFd = new FormData(e.target);
+          var tStaff = state.staff.find(function (s) { return s.id === arFd.get('targetStaffId'); });
+          var aNewPwd = String(arFd.get('newPassword') || '').trim();
+          var aNewPin = String(arFd.get('newPin') || '').trim();
+          if (!tStaff) { showToast('Select a valid user.'); return; }
+          if (aNewPin && !/^\d{4}$/.test(aNewPin)) { showToast('PIN must be exactly 4 digits.'); return; }
+          if (!aNewPwd && !aNewPin) { showToast('Enter a new password or 4-digit PIN.'); return; }
+          if (aNewPwd) tStaff.password = aNewPwd;
+          if (aNewPin) tStaff.pin = aNewPin;
+          logAudit('PASSWORD_RESET', tStaff.id, 'Admin reset credentials for ' + tStaff.name, 'RESET', u.name, 'Username: ' + tStaff.username);
+          saveState();
+          renderDashboard();
+          e.target.reset();
+          showToast('Updated credentials for ' + tStaff.name + '!');
+          return;
+        }
+
         if (e.target.id === 'formNewEnquiry') {
           var fd = new FormData(e.target);
           var names = e.target.querySelectorAll('input[name="itemName[]"]');
@@ -1554,7 +1633,7 @@
             var pQty = Math.max(1, Number(qtys[li].value) || 1);
             var pPrice = Math.max(0, parseAmount(prices[li].value));
             var pIsNew = Boolean(newFlags[li] && newFlags[li].checked);
-            lineItems.push({ sku: pIsNew ? 'NEW_ITEM' : 'MANUAL', name: pName, qty: pQty, price: pPrice, isNewItem: pIsNew });
+            lineItems.push({ sku: pIsNew ? 'NEW_ITEM' : 'MANUAL', name: pName, qty: pQty, price: pPrice, isNewItem: pIsNew, isLiveAdd: false });
             gross += pQty * pPrice;
           }
           if (!lineItems.length) { showToast('Please enter at least one product or accessory.'); return; }
@@ -1629,7 +1708,8 @@
             showToast('All 5 inspection photos are required before check-in.'); return;
           }
           if (cEnq) cEnq.step = 5;
-          var itemsList = cEnq ? (cEnq.lineItems || []) : [];
+          var itemsList = cEnq ? (cEnq.lineItems || []).map(function (li) { return Object.assign({}, li, { isLiveAdd: false }); }) : [];
+          var acceptedPrice = Math.max(0, parseAmount(ciFd.get('negotiatedFinalPrice')));
           var advAmt = Math.max(0, parseAmount(ciFd.get('advanceAmount')));
           var advMode = String(ciFd.get('advanceMode') || 'Cash Counter');
           var newJobId = 'JC-2026-' + (101 + state.jobCards.length);
@@ -1641,10 +1721,12 @@
             phone: cEnq ? cEnq.phone : String(ciFd.get('phone') || '').trim(),
             regNo: cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
             vehicleModel: cEnq ? cEnq.vehicleModel : (String(ciFd.get('vehicleModel') || '').trim() + (ciFd.get('vehicleVariant') ? ' ' + String(ciFd.get('vehicleVariant')).trim() : '')),
-            lineItems: itemsList.slice(),
-            grossAmount: cEnq ? (Number(cEnq.grossAmount) || 0) : 0,
+            lineItems: itemsList,
+            grossAmount: cEnq ? (Number(cEnq.grossAmount) || 0) : acceptedPrice,
             discountPct: cEnq ? (Number(cEnq.discountPct) || 0) : 0,
-            estimatedAmount: cEnq ? (Number(cEnq.estimatedAmount) || 0) : 0,
+            negotiatedFinalPrice: acceptedPrice,
+            basePriceLocked: true,
+            estimatedAmount: acceptedPrice,
             advanceAmount: advAmt,
             advanceMode: advMode,
             gstRequested: cEnq ? Boolean(cEnq.gstRequested) : false,
@@ -1690,11 +1772,11 @@
             cEnq ? cEnq.regNo : formatIndianRegPlate(ciFd.get('regNo')),
             cEnq ? cEnq.vehicleModel : (String(ciFd.get('vehicleModel') || '').trim() + (ciFd.get('vehicleVariant') ? ' ' + String(ciFd.get('vehicleVariant')).trim() : '')),
             newJobId,
-            cEnq ? (Number(cEnq.estimatedAmount) || 0) : 0,
+            acceptedPrice,
             advAmt
           );
           saveState(); closeModal(); switchTab('jobcards');
-          showToast('Job Card started & customer saved permanently!' + (newItemsCount > 0 ? ' ' + newItemsCount + ' new item(s) sent to MD Purchase List!' : ''));
+          showToast('Job Card started at accepted price ' + formatINR(acceptedPrice) + '!' + (newItemsCount > 0 ? ' ' + newItemsCount + ' new item(s) sent to MD Purchase List!' : ''));
           return;
         }
 
@@ -1708,10 +1790,12 @@
           if (job && itemName) {
             job.lineItems = job.lineItems || [];
             job.tasks = job.tasks || [];
-            job.lineItems.push({ sku: isNewItem ? 'NEW_ITEM' : 'MANUAL', name: itemName, qty: qty, price: price, isNewItem: isNewItem });
+            // Live items added after check-in are flagged isLiveAdd: true so they are billed at full MRP (no discount inheritance)
+            job.lineItems.push({ sku: isNewItem ? 'NEW_ITEM' : 'LIVE_MRP', name: itemName, qty: qty, price: price, isNewItem: isNewItem, isLiveAdd: true });
             job.tasks.push({ label: qty + 'x ' + itemName + (isNewItem ? ' [NEW ITEM - PURCHASE]' : ''), done: false, missingStock: isNewItem });
-            job.grossAmount = (job.grossAmount || 0) + price * qty;
-            job.estimatedAmount = Math.round(job.grossAmount * (1 - (job.discountPct || 0) / 100));
+            var newTotals = computeJobCardTotals(job);
+            job.grossAmount = newTotals.baseGross + newTotals.liveMrpTotal;
+            job.estimatedAmount = newTotals.grandTotal;
             if (isNewItem) {
               state.purchaseRequests = state.purchaseRequests || [];
               state.purchaseRequests.unshift({
@@ -1724,7 +1808,7 @@
               });
             }
             saveState(); closeModal(); renderJobCards();
-            showToast('Added ' + qty + 'x ' + itemName + (isNewItem ? ' & sent to MD Purchase List!' : ' to Job Card.'));
+            showToast('Added ' + qty + 'x ' + itemName + ' at full MRP (' + formatINR(price * qty) + ')' + (isNewItem ? ' & sent to MD Purchase List!' : '!'));
           }
           return;
         }
@@ -1738,17 +1822,17 @@
           var altPrice = Math.max(0, parseAmount(rrFd.get('price')));
           if (rrJob && rrJob.tasks && rrJob.tasks[rrIdx] && altName) {
             var oldLabel = rrJob.tasks[rrIdx].label;
-            var oldLine = (rrJob.lineItems && rrJob.lineItems[rrIdx]) ? rrJob.lineItems[rrIdx] : null;
-            var oldTotal = oldLine ? ((Number(oldLine.price) || 0) * (Number(oldLine.qty) || 1)) : 0;
+            var wasLive = Boolean(rrJob.lineItems && rrJob.lineItems[rrIdx] && rrJob.lineItems[rrIdx].isLiveAdd);
             rrJob.tasks[rrIdx] = { label: altQty + 'x ' + altName, done: false, missingStock: false, poRejected: false };
             if (rrJob.lineItems && rrJob.lineItems[rrIdx]) {
-              rrJob.lineItems[rrIdx] = { sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false };
+              rrJob.lineItems[rrIdx] = { sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false, isLiveAdd: wasLive };
             } else {
               rrJob.lineItems = rrJob.lineItems || [];
-              rrJob.lineItems.push({ sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false });
+              rrJob.lineItems.push({ sku: 'ALT_ITEM', name: altName, qty: altQty, price: altPrice, isNewItem: false, isLiveAdd: true });
             }
-            rrJob.grossAmount = Math.max(0, (rrJob.grossAmount || 0) - oldTotal + (altPrice * altQty));
-            rrJob.estimatedAmount = Math.round(rrJob.grossAmount * (1 - (rrJob.discountPct || 0) / 100));
+            var rrTotals = computeJobCardTotals(rrJob);
+            rrJob.grossAmount = rrTotals.baseGross + rrTotals.liveMrpTotal;
+            rrJob.estimatedAmount = rrTotals.grandTotal;
             logAudit('ALTERNATIVE_ITEM', rrJob.id, 'Replaced "' + oldLabel + '" with "' + altQty + 'x ' + altName + '"', 'REPLACED', u.name, 'Price: ' + formatINR(altPrice * altQty));
             saveState(); closeModal(); renderJobCards(); updateNavBadges();
             showToast('Replaced rejected item with alternative: ' + altQty + 'x ' + altName);
@@ -1858,33 +1942,39 @@
         }
 
         if (e.target.id === 'formCreateUser') {
-          if (u.role !== 'MD') { showToast('Only Swathi (MD) can create new users.'); return; }
+          if (u.role !== 'MD' && u.role !== 'MANAGER') { showToast('Only MD or Manager can add Staff/Users.'); return; }
           var cuFd = new FormData(e.target);
-          var cuUname = String(cuFd.get('username') || '').trim().toLowerCase();
-          if (!cuUname || state.staff.some(function (s) { return String(s.username || '').toLowerCase() === cuUname; })) {
-            showToast('Username is required and must be unique.');
+          var cuRole = String(cuFd.get('role') || 'STAFF');
+          if (u.role === 'MANAGER' && cuRole !== 'STAFF') {
+            showToast('Managers can only add Staff (Attendance Only).');
             return;
           }
-          var cuRole = String(cuFd.get('role') || 'SALES');
-          var roleLabels = { MD: 'Managing Director', MANAGER: 'Workshop Manager', SALES: 'Sales Executive', STOCK_SUPERVISOR: 'Stock Supervisor (Yard & In/Out)', ACCOUNTS: 'Billing & Accounts Exec', ELECTRICAL: 'Floor & Electrical Lead', QC_HEAD: 'QC Head (Verification)' };
+          var isStaffOnly = cuRole === 'STAFF';
+          var cuUname = isStaffOnly ? '' : String(cuFd.get('username') || '').trim().toLowerCase();
+          if (!isStaffOnly && (!cuUname || state.staff.some(function (s) { return String(s.username || '').toLowerCase() === cuUname; }))) {
+            showToast('Username is required and must be unique for login users.');
+            return;
+          }
+          var roleLabels = { MD: 'Managing Director', MANAGER: 'Workshop Manager', SALES: 'Sales Executive', STOCK_SUPERVISOR: 'Stock Supervisor (Yard & In/Out)', ACCOUNTS: 'Billing & Accounts Exec', ELECTRICAL: 'Floor & Electrical Lead', QC_HEAD: 'QC Head (Verification)', STAFF: 'Staff (Attendance Only)' };
           var discCap = cuRole === 'MD' ? 100 : (cuRole === 'MANAGER' ? 9.99 : (cuRole === 'SALES' ? 5 : 0));
           var newStaff = {
             id: 'STF_' + Date.now(),
             name: String(cuFd.get('name') || '').trim(),
             username: cuUname,
-            password: String(cuFd.get('password') || 'bbc123').trim() || 'bbc123',
-            pin: String(cuFd.get('pin') || '0000').replace(/\D/g, '').slice(0, 4) || '0000',
+            password: isStaffOnly ? '' : (String(cuFd.get('password') || 'bbc123').trim() || 'bbc123'),
+            pin: isStaffOnly ? '' : (String(cuFd.get('pin') || '0000').replace(/\D/g, '').slice(0, 4) || '0000'),
             role: cuRole,
             roleLabel: roleLabels[cuRole] || cuRole,
             phone: String(cuFd.get('phone') || '').replace(/\D/g, '').slice(0, 10),
             discountCap: discCap,
             monthlySalary: Math.max(0, parseAmount(cuFd.get('monthlySalary'))),
-            isActive: true
+            isActive: true,
+            hasLogin: !isStaffOnly
           };
           state.staff.push(newStaff);
-          logAudit('STAFF', newStaff.id, 'Created user ' + newStaff.name + ' (' + newStaff.roleLabel + ')', 'CREATED', u.name, 'Login ID: ' + newStaff.username);
+          logAudit('STAFF', newStaff.id, 'Added ' + newStaff.name + ' (' + newStaff.roleLabel + ')', 'CREATED', u.name, isStaffOnly ? 'No login access' : ('Login ID: ' + newStaff.username));
           saveState(); closeModal(); renderAttendance();
-          showToast('Created new user: ' + newStaff.name);
+          showToast('Added ' + newStaff.name + ' (' + newStaff.roleLabel + ')');
           return;
         }
       });
@@ -1894,6 +1984,38 @@
 
         if (e.target.closest('[data-close-modal]') || e.target.id === 'modalBackdrop') {
           closeModal();
+          return;
+        }
+
+        if (e.target.closest('#btnAdminExportJson') && u.role === 'ADMIN') {
+          exportPowerBiSnapshot();
+          showToast('Downloaded Power BI JSON backup snapshot.');
+          return;
+        }
+
+        if (e.target.closest('#btnAdminPurgeData') && u.role === 'ADMIN') {
+          var typed = String((byId('purgeConfirmInput') && byId('purgeConfirmInput').value) || '').trim();
+          if (typed !== 'PURGE') { showToast('Type PURGE in the box to confirm.'); return; }
+          exportPowerBiSnapshot();
+          var doTx = Boolean(byId('purgeTxChk') && byId('purgeTxChk').checked);
+          var doCust = Boolean(byId('purgeCustChk') && byId('purgeCustChk').checked);
+          var doAud = Boolean(byId('purgeAuditChk') && byId('purgeAuditChk').checked);
+          if (doTx) {
+            state.enquiries = [];
+            state.jobCards = [];
+            state.bills = [];
+            state.cashLedger = [];
+            state.purchaseRequests = [];
+            state.attendance = [];
+            state.salaryDisbursements = [];
+          }
+          if (doCust) state.customers = [];
+          if (doAud) state.auditLogs = [];
+          logAudit('DATA_PURGE', 'prod_state', 'Purged selected ERP datasets after backup', 'PURGED', u.name, 'tx=' + doTx + ',cust=' + doCust + ',audit=' + doAud);
+          saveState();
+          renderDashboard();
+          updateNavBadges();
+          showToast('Backup downloaded & selected data purged from Firestore.');
           return;
         }
 
@@ -2289,20 +2411,57 @@
           return;
         }
 
+        var remRejBtn = e.target.closest('[data-remove-rejected-item]');
+        if (remRejBtn) {
+          if (u.role !== 'SALES' && u.role !== 'MD') { showToast('Only Sales Executive or MD can remove unavailable items.'); return; }
+          var remJobId = remRejBtn.getAttribute('data-remove-rejected-item');
+          var remIdx = Number(remRejBtn.getAttribute('data-task-idx'));
+          var remJob = state.jobCards.find(function (j) { return j.id === remJobId; });
+          var remTask = (remJob && remJob.tasks) ? remJob.tasks[remIdx] : null;
+          if (remJob && remTask) {
+            var remLine = (remJob.lineItems && remJob.lineItems[remIdx]) ? remJob.lineItems[remIdx] : null;
+            var remAmt = remLine ? ((Number(remLine.price) || 0) * (Number(remLine.qty) || 1)) : 0;
+            showConfirm(
+              'Customer Confirmed — Remove Unavailable Item',
+              'Remove "' + remTask.label + '" from ' + remJob.id + ' and recalculate the job card total? (' + (remLine && remLine.isLiveAdd ? ('Deducts full MRP: ' + formatINR(remAmt)) : 'Base item marked removed; adjust accepted price if needed') + ')',
+              'Yes, Remove Item',
+              function () {
+                remTask.removedBySales = true;
+                remTask.missingStock = false;
+                remTask.done = true;
+                if (remLine) {
+                  remLine.removedBySales = true;
+                  if (!remLine.isLiveAdd && remJob.basePriceLocked && remAmt > 0) {
+                    remJob.negotiatedFinalPrice = Math.max(0, Math.round((Number(remJob.negotiatedFinalPrice) || 0) - remAmt));
+                  }
+                }
+                var newT = computeJobCardTotals(remJob);
+                remJob.grossAmount = newT.baseGross + newT.liveMrpTotal;
+                remJob.estimatedAmount = newT.grandTotal;
+                logAudit('ITEM_REMOVED', remJob.id, 'Removed MD-rejected item "' + remTask.label + '"', 'REMOVED_BY_SALES', u.name, 'Updated Total: ' + formatINR(newT.grandTotal));
+                saveState(); renderJobCards(); updateNavBadges();
+                showToast('Item removed & Job Card total recalculated to ' + formatINR(newT.grandTotal));
+              }
+            );
+          }
+          return;
+        }
+
         var addJobItemBtn = e.target.closest('[data-job-add-item]');
         if (addJobItemBtn) {
           var ajId = addJobItemBtn.getAttribute('data-job-add-item');
           openModal(
             '<div class="space-y-4">' +
-              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Add Item / Spare Part (' + esc(ajId) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Add Live Item at Full MRP (' + esc(ajId) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<p class="text-[11px] text-amber-300">Items added after Job Card check-in are billed at full MRP and do not receive the earlier negotiated discount.</p>' +
               '<form id="formAddJobItem" data-job-id="' + esc(ajId) + '" class="space-y-3 text-xs">' +
                 '<input name="itemName" required placeholder="Type Product / Spare Part Name *" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
                 '<div class="grid grid-cols-2 gap-3">' +
                   '<input type="number" name="qty" min="1" value="1" required placeholder="Qty *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
-                  '<input type="text" inputmode="numeric" data-comma-amount="1" name="price" value="" required placeholder="Unit Price (₹) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                  '<input type="text" inputmode="numeric" data-comma-amount="1" name="price" value="" required placeholder="Full MRP Unit Price (₹) *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
                 '</div>' +
                 '<label class="flex items-center gap-2 text-amber-300 font-bold cursor-pointer"><input type="checkbox" name="isNewItem" class="accent-amber-500" /> New Item &mdash; Send to MD Purchase List</label>' +
-                '<div class="flex justify-end gap-2 pt-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold">Add to Job Card</button></div>' +
+                '<div class="flex justify-end gap-2 pt-2"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 text-[#0D0F12] font-extrabold">Add at Full MRP</button></div>' +
               '</form>' +
             '</div>'
           );
@@ -2366,9 +2525,9 @@
           if (u.id !== 'STF_MOHAN' && u.role !== 'ELECTRICAL') { showToast('Only Mohan (Electrical Lead) can send completed jobs to Sasi for QC.'); return; }
           var sj = state.jobCards.find(function (j) { return j.id === sendQcBtn.getAttribute('data-send-to-qc'); });
           if (sj) {
-            var sTasks = sj.tasks || [];
+            var sTasks = (sj.tasks || []).filter(function (t) { return !t.removedBySales; });
             if (!sTasks.length || sTasks.some(function (t) { return !t.done || t.missingStock; })) {
-              showToast('Complete all tasks and clear any Missing Flag before sending to Sasi for QC.');
+              showToast('Complete all active tasks and clear any Missing Flag before sending to Sasi for QC.');
               return;
             }
             sj.sentToQc = true;
@@ -2393,7 +2552,8 @@
               function () {
                 sqj.qcApproved = true;
                 sqj.status = 'QC_READY';
-                var sub = sqj.estimatedAmount || 0;
+                var sqTotals = computeJobCardTotals(sqj);
+                var sub = sqTotals.grandTotal;
                 var gstAmt = sqj.gstRequested ? Math.round(sub * 0.18) : 0;
                 var grandTotal = sub + gstAmt;
                 var advPaid = Math.min(grandTotal, Number(sqj.advanceAmount) || 0);
@@ -2401,7 +2561,7 @@
                   id: (sqj.gstRequested ? 'BBC-GST-26-' : 'BBC-NG-26-') + String(200 + state.bills.length),
                   jobId: sqj.id, customerName: sqj.customerName, phone: sqj.phone, regNo: sqj.regNo, vehicleModel: sqj.vehicleModel,
                   billType: sqj.gstRequested ? 'GST' : 'NON_GST',
-                  workSummary: (sqj.lineItems || []).map(function (li) { return li.qty + 'x ' + li.name; }).join(', '),
+                  workSummary: (sqj.lineItems || []).filter(function (li) { return !li.removedBySales; }).map(function (li) { return li.qty + 'x ' + li.name + (li.isLiveAdd ? ' [MRP]' : ''); }).join(', '),
                   subtotal: sub, gstAmount: gstAmt, grandTotal: grandTotal, paidAmount: advPaid,
                   gatePassStatus: advPaid >= grandTotal && grandTotal > 0 ? 'CLEARED' : 'LOCKED',
                   creditApprovalStatus: 'NONE', overrideReason: ''
@@ -2420,9 +2580,9 @@
           var dpo = (state.purchaseRequests || []).find(function (x) { return x.id === disPo.getAttribute('data-md-dismiss-po'); });
           if (dpo) {
             showConfirm(
-              'Dismiss Purchase Request',
-              'Are you sure you want to reject/dismiss the purchase request for ' + dpo.qty + 'x ' + dpo.name + '?',
-              'Yes, Dismiss',
+              'Reject Purchase Request (Unavailable / Delayed)',
+              'Reject purchase request for ' + dpo.qty + 'x ' + dpo.name + '? Sales can then confirm with the customer and remove or replace the item on the Job Card.',
+              'Yes, Reject',
               function () {
                 dpo.status = 'DISMISSED';
                 var pJob = state.jobCards.find(function (j) { return j.id === dpo.jobId; });
@@ -2434,8 +2594,8 @@
                     }
                   });
                 }
-                logAudit('PURCHASE_ORDER', dpo.jobId, dpo.qty + 'x ' + dpo.name, 'DISMISSED', u.name, 'Rejected by MD — awaiting alternative item');
-                saveState(); renderDashboard(); updateNavBadges(); showToast('Purchase request rejected. Alternative item can now be added on Job Card.');
+                logAudit('PURCHASE_ORDER', dpo.jobId, dpo.qty + 'x ' + dpo.name, 'DISMISSED', u.name, 'Rejected by MD — Sales may remove or replace item');
+                saveState(); renderDashboard(); updateNavBadges(); showToast('Purchase request rejected. Sales can now remove or replace the item on the Job Card.');
               }
             );
           }
@@ -2462,24 +2622,38 @@
         }
 
         if (e.target.closest('#btnOpenCreateUser')) {
-          if (u.role !== 'MD') { showToast('Only Swathi (MD) can create new users.'); return; }
+          if (u.role !== 'MD' && u.role !== 'MANAGER') { showToast('Only MD or Manager can add Staff/Users.'); return; }
+          var roleOptsHtml = (u.role === 'MD')
+            ? '<option value="STAFF">Staff (Attendance Only — No Login)</option><option value="SALES">Sales Executive</option><option value="ELECTRICAL">Floor &amp; Electrical Lead</option><option value="QC_HEAD">QC Head</option><option value="STOCK_SUPERVISOR">Stock Supervisor</option><option value="ACCOUNTS">Billing &amp; Accounts</option><option value="MANAGER">Workshop Manager</option>'
+            : '<option value="STAFF">Staff (Attendance Only — No Login)</option>';
           openModal(
             '<div class="space-y-4">' +
-              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Create New User (MD Only)</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+              '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">+ Add User / Staff</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
               '<form id="formCreateUser" class="space-y-3 text-xs">' +
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<input name="name" required placeholder="Full Name *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
-                  '<input name="username" required placeholder="Login Username *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+                  '<select name="role" id="createUserRoleSel" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white">' + roleOptsHtml + '</select>' +
                   '<input name="phone" type="tel" inputmode="numeric" maxlength="10" pattern="\\d{10}" required placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
-                  '<select name="role" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white"><option value="SALES">Sales Executive</option><option value="ELECTRICAL">Floor &amp; Electrical Lead</option><option value="QC_HEAD">QC Head</option><option value="STOCK_SUPERVISOR">Stock Supervisor</option><option value="ACCOUNTS">Billing &amp; Accounts</option><option value="MANAGER">Workshop Manager</option></select>' +
+                  '<input type="text" inputmode="numeric" data-comma-amount="1" name="monthlySalary" placeholder="Monthly Base Salary (₹)" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
+                '</div>' +
+                '<div id="createUserLoginFields" class="grid grid-cols-1 sm:grid-cols-3 gap-3 hidden">' +
+                  '<input name="username" placeholder="Login Username *" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
                   '<input name="password" type="password" value="bbc123" placeholder="Password (default bbc123)" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
                   '<input name="pin" type="password" maxlength="4" pattern="\\d{4}" placeholder="4-Digit PIN" class="px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-amber-300 font-mono-code" />' +
                 '</div>' +
-                '<input type="text" inputmode="numeric" data-comma-amount="1" name="monthlySalary" placeholder="Monthly Base Salary (₹)" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-emerald-400 font-mono-code" />' +
-                '<div class="flex justify-end gap-2 pt-2 border-t border-white/10"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Create User</button></div>' +
+                '<div class="flex justify-end gap-2 pt-2 border-t border-white/10"><button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button><button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white font-extrabold">Save</button></div>' +
               '</form>' +
             '</div>'
           );
+          var rSel = byId('createUserRoleSel');
+          var lFields = byId('createUserLoginFields');
+          if (rSel && lFields) {
+            var toggleLoginFields = function () {
+              lFields.classList.toggle('hidden', rSel.value === 'STAFF');
+            };
+            rSel.addEventListener('change', toggleLoginFields);
+            toggleLoginFields();
+          }
           return;
         }
 
@@ -2516,7 +2690,7 @@
         }
 
         var mdAppRej = e.target.closest('[data-md-approve-reject]');
-        if (mdAppRej && u.role === 'MD') {
+        if (mdAppRej && (u.role === 'MD' || u.role === 'ADMIN')) {
           var rEnq = state.enquiries.find(function (x) { return x.id === mdAppRej.getAttribute('data-md-approve-reject'); });
           if (rEnq) {
             showConfirm(
@@ -2534,7 +2708,7 @@
         }
 
         var mdDenyRej = e.target.closest('[data-md-deny-reject]');
-        if (mdDenyRej && u.role === 'MD') {
+        if (mdDenyRej && (u.role === 'MD' || u.role === 'ADMIN')) {
           var dEnq = state.enquiries.find(function (x) { return x.id === mdDenyRej.getAttribute('data-md-deny-reject'); });
           if (dEnq) {
             showConfirm(
@@ -2559,7 +2733,7 @@
         }
 
         var mdAppCred = e.target.closest('[data-md-approve-credit]');
-        if (mdAppCred && u.role === 'MD') {
+        if (mdAppCred && (u.role === 'MD' || u.role === 'ADMIN')) {
           var ab = state.bills.find(function (x) { return x.id === mdAppCred.getAttribute('data-md-approve-credit'); });
           if (ab) {
             showConfirm(
@@ -2577,7 +2751,7 @@
         }
 
         var mdRejCred = e.target.closest('[data-md-reject-credit]');
-        if (mdRejCred && u.role === 'MD') {
+        if (mdRejCred && (u.role === 'MD' || u.role === 'ADMIN')) {
           var xb = state.bills.find(function (x) { return x.id === mdRejCred.getAttribute('data-md-reject-credit'); });
           if (xb) {
             showConfirm(
@@ -2602,7 +2776,7 @@
             var nextActive = !tStaff.isActive;
             showConfirm(
               nextActive ? 'Reactivate Employee' : 'Soft Deactivate Employee',
-              (nextActive ? 'Reactivate ' : 'Soft deactivate ') + tStaff.name + ' (' + tStaff.roleLabel + ')? ' + (nextActive ? 'They will regain login and attendance access.' : 'They will be blocked from logging in and marking attendance.'),
+              (nextActive ? 'Reactivate ' : 'Soft deactivate ') + tStaff.name + ' (' + tStaff.roleLabel + ')? ' + (nextActive ? 'They will regain access.' : 'They will be blocked from login and attendance.'),
               nextActive ? 'Yes, Reactivate' : 'Yes, Deactivate',
               function () {
                 tStaff.isActive = nextActive;
@@ -2666,7 +2840,7 @@
           return;
         }
 
-        if (e.target.closest('#btnExportCustomersCsv') && u.role === 'MD') {
+        if (e.target.closest('#btnExportCustomersCsv') && (u.role === 'MD' || u.role === 'ADMIN')) {
           var cList = state.customers || [];
           var cRows = ['Phone (PK),Customer Name,Vehicles,Total Visits,Total Estimated Value,First Visit,Last Visit'];
           cList.forEach(function (c) {
@@ -2687,7 +2861,7 @@
           var sStart = byId('salStartDate').value;
           var sEnd = byId('salEndDate').value;
           var rows = ['Employee,Role,Base Salary,Payable Days,Earned Salary'];
-          state.staff.forEach(function (s) {
+          state.staff.filter(function (s) { return s.role !== 'ADMIN'; }).forEach(function (s) {
             var pr = state.attendance.filter(function (a) { return a.staffId === s.id && a.date >= sStart && a.date <= sEnd; });
             var days = pr.reduce(function (sum, a) { return sum + (a.status === 'Present' ? 1 : (a.status === 'Half-Day' ? 0.5 : 0)); }, 0);
             var earned = Math.round(((s.monthlySalary || 0) / 30) * days);
@@ -2720,10 +2894,11 @@
       function shareJobCardWhatsAppJpg(wj, isCollect) {
         var phoneClean = String(wj.phone || '').replace(/\D/g, '');
         if (phoneClean.length === 10) phoneClean = '91' + phoneClean;
-        var est = Number(wj.estimatedAmount) || 0;
+        var wTotals = computeJobCardTotals(wj);
+        var est = wTotals.grandTotal;
         var adv = Number(wj.advanceAmount) || 0;
         var rem = Math.max(0, est - adv);
-        var tasks = wj.tasks || [];
+        var tasks = (wj.tasks || []).filter(function (t) { return !t.removedBySales; });
 
         var tasksList = tasks.map(function (t, i) {
           return (i + 1) + '. ' + t.label + (t.done ? ' [DONE]' : (isCollect ? '' : ' [IN PROGRESS]'));
