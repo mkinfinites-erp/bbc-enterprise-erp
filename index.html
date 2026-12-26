@@ -1072,30 +1072,37 @@
             '<div class="overflow-x-auto max-h-72"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Category</th><th class="p-2.5">Ref ID</th><th class="p-2.5">Summary / Details</th><th class="p-2.5 text-center">Decision</th><th class="p-2.5">By</th></tr></thead><tbody class="divide-y divide-white/5">' + (auditRowsHtml || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">No approvals or purchase order actions recorded yet.</td></tr>') + '</tbody></table></div>' +
           '</div>' +
           (isMdOrAdmin ? (function () {
-            var completedRows = state.bills.map(function (b) {
-              return '<tr class="hover:bg-white/[0.02]"><td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(b.id) + '</td><td class="p-2.5 text-white font-semibold">' + esc(b.customerName) + '</td><td class="p-2.5 text-slate-300">' + esc(b.vehicleModel || '-') + '</td><td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(b.paidAmount) + '</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'CLEARED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300') + '">' + esc(b.gatePassStatus) + '</span></td></tr>';
-            }).join('');
-            state.customers = state.customers || [];
-            var custRows = state.customers.map(function (c) {
-              var vehTxt = (c.vehicles || []).map(function (v) { return esc(v.regNo) + ' (' + esc(v.vehicleModel) + ')'; }).join('<br/>');
-              var totalEst = (c.history || []).reduce(function (s, h) { return s + (Number(h.estimatedAmount) || 0); }, 0);
-              return '<tr class="hover:bg-white/[0.02]">' +
-                '<td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(c.phone) + '</td>' +
-                '<td class="p-2.5 text-white font-semibold">' + esc(c.customerName) + '</td>' +
-                '<td class="p-2.5 text-slate-300 text-[11px]">' + (vehTxt || '-') + '</td>' +
-                '<td class="p-2.5 text-center font-mono-code text-amber-300 font-bold">' + ((c.history || []).length) + '</td>' +
-                '<td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(totalEst) + '</td>' +
-                '<td class="p-2.5 text-center font-mono-code text-slate-400">' + esc(c.lastVisit || '-') + '</td>' +
-              '</tr>';
-            }).join('');
+            var billStartVal = window._completedJobsStart || (getLocalDateStr().slice(0, 7) + '-01');
+var billEndVal = window._completedJobsEnd || getLocalDateStr();
+
+var completedRows = state.bills.map(function (b) {
+  var linkedJob = state.jobCards.find(function (j) { return j.id === b.jobId; });
+  var owner = b.ownerName || (linkedJob ? ((state.staff.find(function (s) { return s.id === linkedJob.ownerStaffId; }) || {}).name || '-') : '-');
+  var bDate = b.billedDate || '-';
+  return '<tr class="hover:bg-white/[0.02]">' +
+    '<td class="p-2.5 font-mono-code text-cyan-300 font-bold">' + esc(b.id) + '</td>' +
+    '<td class="p-2.5 font-mono-code text-slate-400">' + esc(bDate) + '</td>' +
+    '<td class="p-2.5 text-white font-semibold">' + esc(b.customerName) + '</td>' +
+    '<td class="p-2.5 text-slate-300">' + esc(b.vehicleModel || '-') + '</td>' +
+    '<td class="p-2.5 text-amber-300 font-semibold">' + esc(owner) + '</td>' +
+    '<td class="p-2.5 text-right font-mono-code text-emerald-400 font-bold">' + formatINR(b.paidAmount) + '</td>' +
+    '<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'CLEARED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300') + '">' + esc(b.gatePassStatus) + '</span></td>' +
+  '</tr>';
+}).join('');
             return '<div class="garage-card p-5 space-y-3">' +
-              '<div class="flex items-center justify-between"><h3 class="text-sm font-black text-white">All Completed &amp; Billed Jobs Since Day One</h3><span class="text-xs font-mono-code text-emerald-400 font-bold">' + state.bills.length + ' Jobs &bull; ' + formatINR(collected) + ' Collected</span></div>' +
-              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Invoice ID</th><th class="p-2.5">Customer</th><th class="p-2.5">Vehicle</th><th class="p-2.5 text-right">Amount Collected</th><th class="p-2.5 text-center">Gate-Pass</th></tr></thead><tbody class="divide-y divide-white/5">' + (completedRows || '<tr><td colspan="5" class="p-3 text-slate-400 text-center">No completed jobs yet.</td></tr>') + '</tbody></table></div>' +
-            '</div>' +
-            '<div class="garage-card p-5 space-y-3 border border-cyan-500/25">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-white">Permanent Customer Database (Primary Key: Phone Number)</h3><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-cyan-300 font-bold">' + state.customers.length + ' Customers</span><button type="button" id="btnExportCustomersCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Customers CSV</button></div></div>' +
-              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Phone (PK)</th><th class="p-2.5">Customer Name</th><th class="p-2.5">Registered Vehicles</th><th class="p-2.5 text-center">Visits</th><th class="p-2.5 text-right">Total Est.</th><th class="p-2.5 text-center">Last Visit</th></tr></thead><tbody class="divide-y divide-white/5">' + (custRows || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">Customers are saved permanently whenever an enquiry moves to a Job Card.</td></tr>') + '</tbody></table></div>' +
-            '</div>';
+  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+    '<h3 class="text-sm font-black text-white">All Completed &amp; Billed Jobs Since Day One</h3>' +
+    '<div class="flex flex-wrap items-center gap-2">' +
+      '<input id="completedJobsStartDate" type="date" value="' + esc(billStartVal) + '" class="px-2.5 py-1 rounded-lg bg-[#0D0F12] border border-white/15 text-[11px] text-white font-mono-code" />' +
+      '<span class="text-[11px] text-slate-400">to</span>' +
+      '<input id="completedJobsEndDate" type="date" value="' + esc(billEndVal) + '" class="px-2.5 py-1 rounded-lg bg-[#0D0F12] border border-white/15 text-[11px] text-white font-mono-code" />' +
+      '<button type="button" id="btnExportCompletedJobsCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download CSV</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr>' +
+    '<th class="p-2.5">Invoice ID</th><th class="p-2.5">Date</th><th class="p-2.5">Customer</th><th class="p-2.5">Vehicle</th><th class="p-2.5">Job Card Owner (Sales)</th><th class="p-2.5 text-right">Amount Collected</th><th class="p-2.5 text-center">Gate-Pass</th>' +
+  '</tr></thead><tbody class="divide-y divide-white/5">' + (completedRows || '<tr><td colspan="7" class="p-3 text-slate-400 text-center">No completed jobs yet.</td></tr>') + '</tbody></table></div>' +
+'</div>'
           })() : '');
       }
 
@@ -2560,6 +2567,9 @@
                 state.bills.unshift({
                   id: (sqj.gstRequested ? 'BBC-GST-26-' : 'BBC-NG-26-') + String(200 + state.bills.length),
                   jobId: sqj.id, customerName: sqj.customerName, phone: sqj.phone, regNo: sqj.regNo, vehicleModel: sqj.vehicleModel,
+                  ownerStaffId: sqj.ownerStaffId,
+                  ownerName: (state.staff.find(function (s) { return s.id === sqj.ownerStaffId; }) || {}).name || '-',
+                  billedDate: getLocalDateStr(),
                   billType: sqj.gstRequested ? 'GST' : 'NON_GST',
                   workSummary: (sqj.lineItems || []).filter(function (li) { return !li.removedBySales; }).map(function (li) { return li.qty + 'x ' + li.name + (li.isLiveAdd ? ' [MRP]' : ''); }).join(', '),
                   subtotal: sub, gstAmount: gstAmt, grandTotal: grandTotal, paidAmount: advPaid,
@@ -2839,7 +2849,50 @@
           showToast('Exported Approvals & Orders Audit CSV.');
           return;
         }
+if (e.target.closest('#btnExportCompletedJobsCsv') && (u.role === 'MD' || u.role === 'ADMIN')) {
+  var cStart = (byId('completedJobsStartDate') && byId('completedJobsStartDate').value) || '';
+  var cEnd = (byId('completedJobsEndDate') && byId('completedJobsEndDate').value) || '';
+  window._completedJobsStart = cStart;
+  window._completedJobsEnd = cEnd;
 
+  var filteredBills = state.bills.filter(function (b) {
+    var d = b.billedDate || '';
+    if (!d) return false;
+    if (cStart && d < cStart) return false;
+    if (cEnd && d > cEnd) return false;
+    return true;
+  });
+
+  var bRows = ['Invoice ID,Date,Job Card ID,Customer,Phone,Vehicle,Reg No,Job Card Owner (Sales),Bill Type,Grand Total,Amount Collected,Balance Due,Gate-Pass Status'];
+  filteredBills.forEach(function (b) {
+    var linkedJob = state.jobCards.find(function (j) { return j.id === b.jobId; });
+    var owner = b.ownerName || (linkedJob ? ((state.staff.find(function (s) { return s.id === linkedJob.ownerStaffId; }) || {}).name || '-') : '-');
+    var bal = Math.max(0, (Number(b.grandTotal) || 0) - (Number(b.paidAmount) || 0));
+    bRows.push([
+      '"' + (b.id || '') + '"',
+      '"' + (b.billedDate || '') + '"',
+      '"' + (b.jobId || '') + '"',
+      '"' + String(b.customerName || '').replace(/"/g, '""') + '"',
+      '"' + (b.phone || '') + '"',
+      '"' + String(b.vehicleModel || '').replace(/"/g, '""') + '"',
+      '"' + (b.regNo || '') + '"',
+      '"' + String(owner).replace(/"/g, '""') + '"',
+      '"' + (b.billType || '') + '"',
+      Number(b.grandTotal) || 0,
+      Number(b.paidAmount) || 0,
+      bal,
+      '"' + (b.gatePassStatus || '') + '"'
+    ].join(','));
+  });
+
+  var bBlob = new Blob([bRows.join('\n')], { type: 'text/csv' });
+  var ba = document.createElement('a');
+  ba.href = URL.createObjectURL(bBlob);
+  ba.download = 'BBC_Completed_Billed_Jobs_' + (cStart || 'ALL') + '_to_' + (cEnd || 'ALL') + '.csv';
+  ba.click();
+  showToast('Exported ' + filteredBills.length + ' completed & billed job(s) to CSV.');
+  return;
+}
         if (e.target.closest('#btnExportCustomersCsv') && (u.role === 'MD' || u.role === 'ADMIN')) {
           var cList = state.customers || [];
           var cRows = ['Phone (PK),Customer Name,Vehicles,Total Visits,Total Estimated Value,First Visit,Last Visit'];
