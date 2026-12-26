@@ -920,6 +920,7 @@
         });
         var pendingRejects = isMdOrAdmin ? state.enquiries.filter(function (e) { return e.rejectionStatus === 'PENDING_MD'; }) : [];
         var pendingCredit = isMdOrAdmin ? state.bills.filter(function (b) { return b.creditApprovalStatus === 'PENDING_MD'; }) : [];
+        var pendingSettlements = isMdOrAdmin ? state.bills.filter(function (b) { return b.settlementApprovalStatus === 'PENDING_MD'; }): [];
         var activeCreditOverrides = state.bills.filter(function (b) { return b.gatePassStatus === 'CREDIT_OVERRIDE' && (b.grandTotal - b.paidAmount) > 0; });
         var overdueFollowUps = activeEnqList.filter(function (e) { return e.nextFollowUpDate && e.nextFollowUpDate < today; });
         state.purchaseRequests = state.purchaseRequests || [];
@@ -973,6 +974,22 @@
             '</div>' +
           '</div>';
         });
+        pendingSettlements.forEach(function (b) {
+  var currentBal = Math.max(0, (Number(b.grandTotal) || 0) - (Number(b.paidAmount) || 0));
+  var finalDue = Number(b.settlementTargetTotal) || 0;
+  var waiverAmt = Math.max(0, (Number(b.grandTotal) || 0) - finalDue);
+  otherEscalationsHtml += '<div class="p-3 rounded-xl bg-[#0D0F12] border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+    '<div><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono-code font-bold text-[10px]">CLOSING AMOUNT</span> ' +
+      '<strong class="text-white ml-1">' + esc(b.id) + ' &bull; ' + esc(b.customerName) + '</strong> ' +
+      '&mdash; Due: <span class="text-rose-400 font-bold">' + formatINR(currentBal) + '</span> ' +
+      '&rarr; Final Bill: <span class="text-emerald-400 font-bold">' + formatINR(finalDue) + '</span> ' +
+      '<span class="text-slate-400">(Waiver: ' + formatINR(waiverAmt) + ')</span></div>' +
+    '<div class="flex gap-1.5">' +
+      '<button type="button" data-md-approve-settlement="' + esc(b.id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#0D0F12] font-bold">Approve &amp; Clear</button>' +
+      '<button type="button" data-md-reject-settlement="' + esc(b.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject</button>' +
+    '</div>' +
+  '</div>';
+});
 
         var purchaseQueueHtml = '';
         if (isMd) {
@@ -1066,7 +1083,7 @@
             '</div>' +
             (isMd ? purchaseQueueHtml : '<div class="garage-card p-5 space-y-3 border border-sky-500/20"><h3 class="text-sm font-black text-sky-300">&#128722; 4. Purchase &amp; Missing Items Queue</h3><div class="p-3 rounded-xl bg-[#0D0F12] text-xs text-slate-400">Managed exclusively by Swathi Krishnan V (MD).</div></div>') +
           '</div>' +
-          (otherEscalationsHtml ? '<div class="garage-card p-5 space-y-3 border border-purple-500/30"><div class="flex items-center justify-between"><h3 class="text-sm font-black text-purple-300">&#9888; 5. Gate-Pass Requests &amp; Rejected Leads</h3><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-mono-code font-bold">' + (pendingCredit.length + pendingRejects.length) + ' Pending</span></div>' + otherEscalationsHtml + '</div>' : '') +
+          (otherEscalationsHtml ? '<div class="garage-card p-5 space-y-3 border border-purple-500/30"><div class="flex items-center justify-between"><h3 class="text-sm font-black text-purple-300">&#9888; 5. Gate-Pass Requests &amp; Rejected Leads</h3><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[11px] font-mono-code font-bold">' + (pendingCredit.length + pendingRejects.length + pendingSettlements.length) + ' Pending</span></div>' + otherEscalationsHtml + '</div>' : '') +
           '<div class="garage-card p-5 space-y-3 border border-emerald-500/25">' +
             '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-white">&#128220; Permanent Month-End Approvals &amp; Items Ordered Audit Log</h3><p class="text-[11px] text-slate-400">Tracks every Discount, Credit Override, Gate-Pass, Lead Rejection, Removal, Password Reset, and MD Purchase Order decision.</p></div><div class="flex items-center gap-2"><span class="text-xs font-mono-code text-emerald-300 font-bold">' + state.auditLogs.length + ' Entries</span><button type="button" id="btnExportAuditCsv" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">&#11015; Download Audit CSV</button></div></div>' +
             '<div class="overflow-x-auto max-h-72"><table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-[#1F242E] text-slate-300 font-mono-code uppercase text-[10px]"><tr><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Category</th><th class="p-2.5">Ref ID</th><th class="p-2.5">Summary / Details</th><th class="p-2.5 text-center">Decision</th><th class="p-2.5">By</th></tr></thead><tbody class="divide-y divide-white/5">' + (auditRowsHtml || '<tr><td colspan="6" class="p-3 text-slate-400 text-center">No approvals or purchase order actions recorded yet.</td></tr>') + '</tbody></table></div>' +
@@ -1340,7 +1357,15 @@ var completedRows = state.bills.map(function (b) {
                 : '<span class="text-[11px] font-mono-code text-amber-300">Pending Swathi (MD)</span>';
             } else {
               actions += '<button type="button" data-req-md-credit="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Request Swathi (MD) Release</button>';
-            }
+            if (b.settlementApprovalStatus === 'PENDING_MD') {
+  actions += isMd
+    ? '<button type="button" data-md-approve-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-[#0D0F12]">MD: Approve Closing (' + formatINR(b.settlementTargetTotal) + ')</button>' +
+      '<button type="button" data-md-reject-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Reject</button>'
+    : '<span class="text-[11px] font-mono-code text-amber-300">Closing Pending MD (' + formatINR(b.settlementTargetTotal) + ')</span>';
+} else {
+  actions += '<button type="button" data-open-settlement-req="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Request Closing Amount</button>';
+}
+          } 
           }
           return '<div class="garage-card p-5 space-y-3">' +
             '<div class="flex items-start justify-between gap-2">' +
@@ -1864,7 +1889,30 @@ var completedRows = state.bills.map(function (b) {
           }
           return;
         }
-
+        if (e.target.id === 'formSettlementRequest') {
+          var srFd = new FormData(e.target);
+          var srBill = state.bills.find(function (x) { return x.id === e.target.getAttribute('data-bill-id'); });
+          if (srBill) {
+            var paidSoFar = Number(srBill.paidAmount) || 0;
+            var addAmt = Math.max(0, parseAmount(srFd.get('additionalAmount')));
+            var targetTotal = paidSoFar + addAmt;
+            var currentTotal = Number(srBill.grandTotal) || 0;
+            if (targetTotal > currentTotal) {
+              showToast('Final settlement total cannot exceed current bill total (' + formatINR(currentTotal) + ').');
+              return;
+            }
+            srBill.settlementApprovalStatus = 'PENDING_MD';
+            srBill.settlementAdditionalAmount = addAmt;
+            srBill.settlementTargetTotal = targetTotal;
+            srBill.settlementWaiverAmount = Math.max(0, currentTotal - targetTotal);
+            srBill.settlementReason = String(srFd.get('reason') || '').trim();
+            srBill.settlementRequestedBy = u.name;
+            logAudit('SETTLEMENT_REQ', srBill.id, srBill.customerName + ' — Final ' + formatINR(targetTotal) + ' (Waiver ' + formatINR(srBill.settlementWaiverAmount) + ')', 'PENDING_MD', u.name, srBill.settlementReason);
+            saveState(); closeModal(); renderBilling(); updateNavBadges();
+            showToast('Closing amount request sent to Swathi (MD) for approval.');
+          }
+          return;
+        }
         if (e.target.id === 'formCollectPay') {
           var cpFd = new FormData(e.target);
           var cpBill = state.bills.find(function (x) { return x.id === e.target.getAttribute('data-bill-id'); });
@@ -2777,7 +2825,105 @@ var completedRows = state.bills.map(function (b) {
           }
           return;
         }
+var setReqBtn = e.target.closest('[data-open-settlement-req]');
+if (setReqBtn) {
+  var sb = state.bills.find(function (x) { return x.id === setReqBtn.getAttribute('data-open-settlement-req'); });
+  if (sb) {
+    var sPaid = Number(sb.paidAmount) || 0;
+    var sBal = Math.max(0, (Number(sb.grandTotal) || 0) - sPaid);
+    openModal(
+      '<div class="space-y-4">' +
+        '<div class="flex justify-between items-center"><h3 class="text-base font-black text-white">Request Closing Amount (' + esc(sb.id) + ')</h3><button type="button" data-close-modal="1" class="text-slate-400 text-lg">&#10005;</button></div>' +
+        '<div class="p-3 rounded-xl bg-[#0D0F12] border border-white/10 text-xs text-slate-300">' +
+          'Bill Total: <strong class="text-white">' + formatINR(sb.grandTotal) + '</strong> &bull; ' +
+          'Paid: <strong class="text-emerald-400">' + formatINR(sPaid) + '</strong> &bull; ' +
+          'Balance Due: <strong class="text-rose-400">' + formatINR(sBal) + '</strong>' +
+        '</div>' +
+        '<form id="formSettlementRequest" data-bill-id="' + esc(sb.id) + '" class="space-y-3 text-xs">' +
+          '<div><label class="block text-amber-300 font-bold mb-1">Customer Willing Additional Amount (₹)</label>' +
+            '<input type="text" inputmode="numeric" data-comma-amount="1" name="additionalAmount" value="' + formatIndianInput(Math.min(3500, sBal)) + '" required class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-amber-500/40 text-emerald-400 font-mono-code" />' +
+            '<p class="text-[10px] text-slate-400 mt-1">Example: if ₹5,800 is due with ₹0 paid and customer agrees to ₹3,500, enter 3,500. Final bill total becomes Paid + this amount.</p>' +
+          '</div>' +
+          '<div><label class="block text-slate-400 mb-1">Negotiation Note / Reason *</label>' +
+            '<input name="reason" required placeholder="e.g. Customer agreed for final settlement" class="w-full px-3 py-2 rounded-xl bg-[#0D0F12] border border-white/15 text-white" />' +
+          '</div>' +
+          '<div class="flex justify-end gap-2 pt-2 border-t border-white/10">' +
+            '<button type="button" data-close-modal="1" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 font-bold">Cancel</button>' +
+            '<button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-[#0D0F12] font-extrabold">Send to Swathi (MD)</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>'
+    );
+  }
+  return;
+}
 
+var mdAppSet = e.target.closest('[data-md-approve-settlement]');
+if (mdAppSet && (u.role === 'MD' || u.role === 'ADMIN')) {
+  var sbApp = state.bills.find(function (x) { return x.id === mdAppSet.getAttribute('data-md-approve-settlement'); });
+  if (sbApp) {
+    var finalTotal = Number(sbApp.settlementTargetTotal);
+    if (isNaN(finalTotal) || finalTotal < 0) finalTotal = Number(sbApp.paidAmount) || 0;
+    var prevTotal = Number(sbApp.grandTotal) || 0;
+    var waiver = Math.max(0, prevTotal - finalTotal);
+    var addToCollect = Math.max(0, finalTotal - (Number(sbApp.paidAmount) || 0));
+
+    showConfirm(
+      'Approve Final Closing Amount',
+      'Update ' + sbApp.id + ' (' + sbApp.customerName + ') from ' + formatINR(prevTotal) + ' to final ' + formatINR(finalTotal) + ' (Waiver: ' + formatINR(waiver) + '), mark payment completed, and clear Gate-Pass?',
+      'Approve & Clear',
+      function () {
+        sbApp.originalGrandTotal = sbApp.originalGrandTotal || prevTotal;
+        sbApp.grandTotal = finalTotal;
+        sbApp.settlementWaiverAmount = (Number(sbApp.settlementWaiverAmount) || 0) + waiver;
+        sbApp.settlementApprovalStatus = 'APPROVED';
+        sbApp.gatePassStatus = 'CLEARED';
+        sbApp.creditApprovalStatus = 'SETTLED_FINAL';
+
+        if (addToCollect > 0) {
+          sbApp.paidAmount = finalTotal;
+          state.cashLedger.unshift({
+            receiptId: 'RCPT-' + (1001 + state.cashLedger.length),
+            timestamp: getLocalDateTimeNow().replace('T', ' '),
+            billId: sbApp.id,
+            customerName: sbApp.customerName,
+            paymentMode: 'Final Settlement (MD Approved)',
+            referenceNo: 'CLOSING_SETTLEMENT',
+            remarks: sbApp.settlementReason || 'MD-approved final settlement',
+            amount: addToCollect,
+            verifiedBy: u.name
+          });
+        } else {
+          sbApp.paidAmount = finalTotal;
+        }
+
+        logAudit('SETTLEMENT', sbApp.id, sbApp.customerName + ' — Final ' + formatINR(finalTotal) + ' (Waiver ' + formatINR(waiver) + ')', 'APPROVED_CLEARED', u.name, sbApp.settlementReason || '');
+        saveState(); renderDashboard(); renderBilling(); updateNavBadges();
+        showToast('Closing amount approved! ' + sbApp.id + ' is marked paid & Gate-Pass CLEARED.');
+      }
+    );
+  }
+  return;
+}
+
+var mdRejSet = e.target.closest('[data-md-reject-settlement]');
+if (mdRejSet && (u.role === 'MD' || u.role === 'ADMIN')) {
+  var sbRej = state.bills.find(function (x) { return x.id === mdRejSet.getAttribute('data-md-reject-settlement'); });
+  if (sbRej) {
+    showConfirm(
+      'Reject Closing Amount',
+      'Reject the closing amount request for ' + sbRej.id + ' (' + sbRej.customerName + ') and keep the original balance due?',
+      'Yes, Reject',
+      function () {
+        sbRej.settlementApprovalStatus = 'REJECTED';
+        logAudit('SETTLEMENT', sbRej.id, sbRej.customerName + ' — Offer ' + formatINR(sbRej.settlementTargetTotal), 'REJECTED', u.name, '');
+        saveState(); renderDashboard(); renderBilling(); updateNavBadges();
+        showToast('Closing amount rejected; original balance remains open.');
+      }
+    );
+  }
+  return;
+}
         var toggleStaffBtn = e.target.closest('[data-toggle-staff-active]');
         if (toggleStaffBtn && u.role === 'MD') {
           var tSid = toggleStaffBtn.getAttribute('data-toggle-staff-active');
