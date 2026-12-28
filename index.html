@@ -1254,6 +1254,16 @@ var completedRows = state.bills.map(function (b) {
         byId('jobCardsList').innerHTML = list.length ? list.map(function (j) {
           var totals = computeJobCardTotals(j);
           var tasks = j.tasks || [];
+          if (!tasks.length && (j.lineItems || []).length) {
+            tasks = j.lineItems.map(function (li) {
+              return {
+                label: (li.qty || 1) + 'x ' + (li.name || 'Item') + (li.isNewItem ? ' [NEW ITEM - PURCHASE]' : ''),
+                done: Boolean(li.done),
+                missingStock: Boolean(li.isNewItem)
+              };
+            });
+            j.tasks = tasks;
+          }
           var activeTasks = tasks.filter(function (t) { return !t.removedBySales; });
           var doneCnt = activeTasks.filter(function (t) { return t.done; }).length;
           var allTasksDone = activeTasks.length > 0 && doneCnt === activeTasks.length;
@@ -1357,23 +1367,24 @@ var completedRows = state.bills.map(function (b) {
                 : '<span class="text-[11px] font-mono-code text-amber-300">Pending Swathi (MD)</span>';
             } else {
               actions += '<button type="button" data-req-md-credit="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Request Swathi (MD) Release</button>';
+            }
             if (b.settlementApprovalStatus === 'PENDING_MD') {
-  actions += isMd
-    ? '<button type="button" data-md-approve-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-[#0D0F12]">MD: Approve Closing (' + formatINR(b.settlementTargetTotal) + ')</button>' +
-      '<button type="button" data-md-reject-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Reject</button>'
-    : '<span class="text-[11px] font-mono-code text-amber-300">Closing Pending MD (' + formatINR(b.settlementTargetTotal) + ')</span>';
-} else {
-  actions += '<button type="button" data-open-settlement-req="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Request Closing Amount</button>';
-}
-          } 
+              actions += isMd
+                ? '<button type="button" data-md-approve-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-[#0D0F12]">MD: Approve Closing (' + formatINR(b.settlementTargetTotal) + ')</button>' +
+                  '<button type="button" data-md-reject-settlement="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">Reject</button>'
+                : '<span class="text-[11px] font-mono-code text-amber-300">Closing Pending MD (' + formatINR(b.settlementTargetTotal) + ')</span>';
+            } else {
+              actions += '<button type="button" data-open-settlement-req="' + esc(b.id) + '" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Request Closing Amount</button>';
+            }
           }
           return '<div class="garage-card p-5 space-y-3">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<div><span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold bg-rose-500/20 text-rose-300">' + esc(b.id) + '</span> <strong class="text-white ml-1">' + esc(b.customerName) + '</strong></div>' +
               '<span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold ' + (b.gatePassStatus === 'LOCKED' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300') + '">GATE-PASS: ' + esc(b.gatePassStatus) + '</span>' +
-            '</div>' (b.settlementApprovalStatus === 'APPROVED' && (Number(b.settlementWaiverAmount) || 0) > 0
-          ? '<div class="text-[11px] text-emerald-300 font-mono-code">MD Settlement Approved: Original ' + formatINR(b.originalGrandTotal || b.grandTotal) + ' &bull; Waiver ' + formatINR(b.settlementWaiverAmount) + '</div>'
-          : '') +
+            '</div>' +
+            (b.settlementApprovalStatus === 'APPROVED' && (Number(b.settlementWaiverAmount) || 0) > 0
+              ? '<div class="text-[11px] text-emerald-300 font-mono-code">MD Settlement Approved: Original ' + formatINR(b.originalGrandTotal || b.grandTotal) + ' &bull; Waiver ' + formatINR(b.settlementWaiverAmount) + '</div>'
+              : '') +
             '<div class="grid grid-cols-3 gap-2 text-xs p-3 rounded-xl bg-[#0D0F12] font-mono-code">' +
               '<div><div class="text-[10px] text-slate-400">TOTAL</div><strong class="text-white">' + formatINR(b.grandTotal) + '</strong></div>' +
               '<div><div class="text-[10px] text-slate-400">PAID</div><strong class="text-emerald-400">' + formatINR(b.paidAmount) + '</strong></div>' +
@@ -1382,6 +1393,32 @@ var completedRows = state.bills.map(function (b) {
             '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">' + actions + '</div>' +
           '</div>';
         }).join('') : '<div class="garage-card p-6 col-span-2 text-center text-xs text-slate-400">All bills are fully paid &amp; Gate-Pass cleared. Click any Invoice ID in the Permanent Cash Audit Ledger below.</div>';
+
+        var todayStr = getLocalDateStr();
+        var period = byId('cashAuditPeriodFilter').value || 'ALL';
+        var monthPrefix = todayStr.slice(0, 7);
+        var filtered = state.cashLedger.filter(function (c) {
+          var ts = String(c.timestamp || '');
+          if (period === 'EOD') return ts.indexOf(todayStr) === 0;
+          if (period === 'MONTH') return ts.indexOf(monthPrefix) === 0;
+          return true;
+        });
+        var pTotal = filtered.reduce(function (s, c) { return s + (Number(c.amount) || 0); }, 0);
+        byId('cashAuditSummaryCards').innerHTML =
+          '<div class="p-3 rounded-xl bg-[#0D0F12] border border-white/10"><div class="text-[10px] text-slate-400 font-mono-code">PERIOD TOTAL</div><div class="text-lg font-black text-emerald-400">' + formatINR(pTotal) + '</div></div>' +
+          '<div class="p-3 rounded-xl bg-[#0D0F12] border border-white/10"><div class="text-[10px] text-slate-400 font-mono-code">RECEIPTS</div><div class="text-lg font-black text-white">' + filtered.length + '</div></div>';
+
+        byId('cashLedgerBody').innerHTML = filtered.map(function (c) {
+          return '<tr class="hover:bg-white/[0.02]">' +
+            '<td class="p-3 font-mono-code text-slate-300">' + esc(c.timestamp) + '</td>' +
+            '<td class="p-3"><button type="button" data-view-invoice-ref="' + esc(c.billId) + '" class="font-mono-code font-bold text-cyan-300 underline">' + esc(c.billId) + '</button></td>' +
+            '<td class="p-3 text-white font-semibold">' + esc(c.customerName) + '</td>' +
+            '<td class="p-3 text-slate-300">' + esc(c.paymentMode) + ' <span class="text-[10px] text-slate-500">(' + esc(c.referenceNo || '-') + ')</span></td>' +
+            '<td class="p-3 text-right font-mono-code font-bold text-emerald-400">' + formatINR(c.amount) + '</td>' +
+            '<td class="p-3 text-slate-300">' + esc(c.verifiedBy) + '</td>' +
+          '</tr>';
+        }).join('');
+       '<div class="garage-card p-6 col-span-2 text-center text-xs text-slate-400">All bills are fully paid &amp; Gate-Pass cleared. Click any Invoice ID in the Permanent Cash Audit Ledger below.</div>';
 
         var todayStr = getLocalDateStr();
         var period = byId('cashAuditPeriodFilter').value || 'ALL';
@@ -1764,15 +1801,27 @@ var completedRows = state.bills.map(function (b) {
           var advAmt = Math.max(0, parseAmount(ciFd.get('advanceAmount')));
           var advMode = String(ciFd.get('advanceMode') || 'Cash Counter');
           var newJobId = 'JC-2026-' + (101 + state.jobCards.length);
-          var directItems = [];
-document.querySelectorAll('#directCheckInItemsList .direct-item-row').forEach(function (r) {
-  var nm = String((r.querySelector('[data-di-name]') || {}).value || '').trim();
-  var q = Math.max(1, Number((r.querySelector('[data-di-qty]') || {}).value) || 1);
-  var p = Math.max(0, parseAmount((r.querySelector('[data-di-price]') || {}).value || 0));
-  if (nm) {
-    directItems.push({ name: nm, qty: q, price: p, total: q * p });
+         var directItems = [];
+document.querySelectorAll('#directCheckInItemsList .direct-item-row').forEach(function (r, idx) {
+  var nameEl = r.querySelector('[data-di-name]');
+  var qtyEl = r.querySelector('[data-di-qty]');
+  var priceEl = r.querySelector('[data-di-price]');
+  var nm = nameEl ? String(nameEl.value || '').trim() : '';
+  var q = qtyEl ? Math.max(1, Number(qtyEl.value) || 1) : 1;
+  var p = priceEl ? Math.max(0, parseAmount(priceEl.value || 0)) : 0;
+  if (nm || p > 0) {
+    directItems.push({
+      id: 'DI-' + Date.now() + '-' + idx,
+      name: nm || ('Item ' + (idx + 1)),
+      qty: q,
+      price: p,
+      total: q * p,
+      done: false,
+      isLiveAdd: false
+    });
   }
 });
+console.log('DIRECT_ITEMS_DEBUG', directItems.length, directItems);
 var finalLineItems = itemsList.length ? itemsList : directItems;
           state.jobCards.unshift({
             items: directItems,
@@ -1800,10 +1849,21 @@ var finalLineItems = itemsList.length ? itemsList : directItems;
               thingsInside: String(ciFd.get('thingsInside') || '').trim(),
               photos: Object.assign({}, p)
             },
-            tasks: itemsList.map(function (li) { return { label: li.qty + 'x ' + li.name + (li.isNewItem ? ' [NEW ITEM - PURCHASE]' : ''), done: false, missingStock: Boolean(li.isNewItem) }; }),
+            tasks: finalLineItems.map(function (li) { return { label: li.qty + 'x ' + li.name + (li.isNewItem ? ' [NEW ITEM - PURCHASE]' : ''), done: false, missingStock: Boolean(li.isNewItem) }; }),
             status: 'IN_PROGRESS', sentToQc: false, reworkReason: '', qcApproved: false
           });
-          state.purchaseRequests = state.purchaseRequests || [];
+      
+        var createdJob = state.jobCards[0];
+        if (createdJob && (!createdJob.tasks || !createdJob.tasks.length) && (createdJob.lineItems || []).length) {
+          createdJob.tasks = createdJob.lineItems.map(function (li) {
+            return {
+              label: (li.qty || 1) + 'x ' + (li.name || 'Item') + (li.isNewItem ? ' [NEW ITEM - PURCHASE]' : ''),
+              done: Boolean(li.done),
+              missingStock: Boolean(li.isNewItem)
+            };
+          });
+        }
+        state.purchaseRequests = state.purchaseRequests || [];
           var newItemsCount = 0;
           itemsList.forEach(function (li, idx) {
             if (li.isNewItem) {
